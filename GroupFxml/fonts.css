@@ -1,0 +1,2 @@
+/* Didot for the large campaign titles on computers that have it; hepsitrend.css names Georgia for the others. */
+.poster-title, .intro-letter { -fx-font-family: "Didot"; }
