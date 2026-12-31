@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")"
+
+ARCH="$(uname -m)"
+if [ "$ARCH" = "arm64" ] || [ "$ARCH" = "aarch64" ]; then
+    JFX_PATH="lib/javafx-mac-aarch64"
+else
+    JFX_PATH="lib/javafx-mac-x64"
+fi
+
+mkdir -p out
+javac -encoding UTF-8 --module-path "$JFX_PATH" --add-modules javafx.controls,javafx.fxml -cp "lib/*" -d out $(find src -name "*.java")
+java -Dfile.encoding=UTF-8 --module-path "$JFX_PATH" --add-modules javafx.controls,javafx.fxml -cp "out:lib/*" Main
