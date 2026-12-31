@@ -1,0 +1,408 @@
+/* HepsiTrend. All sizes are in em, so the interface grows together with the window. */
+
+.root {
+    -bg: #FFFFFF;
+    -soft: #F8F4F0;
+    -tile: #F6F1EC;
+    -sand: #EFE1D0;
+    -sand-line: #D6C4AE;
+    -line: #EAE2DA;
+    -ink: #241A14;
+    -muted: #6E625A;
+    -brand: #DD5500;
+    -chart: #DD5500;
+    -brand-hover: #BF4700;
+    -on-brand: #FFFFFF;
+    -warn: #E30A17;
+    -warn-soft: #FDEEEF;
+    -sale: #E30A17;
+
+    /* Default JavaFX controls take their colors from these. */
+    -fx-base: -soft;
+    -fx-background: -bg;
+    -fx-control-inner-background: -bg;
+    -fx-control-inner-background-alt: -bg;
+    -fx-accent: -brand;
+    -fx-focus-color: -brand;
+    -fx-faint-focus-color: transparent;
+    -fx-text-base-color: -ink;
+    -fx-text-background-color: -ink;
+    -fx-background-color: -bg;
+    -fx-font-family: "Arial";
+}
+
+/* Falls back to the system font on Windows. */
+.poster-title, .intro-letter { -fx-font-family: "Georgia"; }
+
+.root.dark, .dialog-pane.dark {
+    -bg: #1A1614;
+    -soft: #29221E;
+    -tile: #DDD6D0;
+    -sand: #2A231B;
+    -sand-line: #4A3F32;
+    -line: #3D332D;
+    -ink: #F3EEEA;
+    -muted: #B0A399;
+    -brand: #FF9A4D;
+    -chart: #F27A1A;
+    -brand-hover: #FFB377;
+    -on-brand: #241A14;
+    -warn: #FF8A93;
+    -warn-soft: #3A1C20;
+    -sale: #FF4757;
+}
+
+/* ---------- Text ---------- */
+
+.label { -fx-text-fill: -ink; }
+.wordmark { -fx-font-size: 1.3em; -fx-font-weight: bold; }
+.display { -fx-font-size: 2.5em; -fx-font-weight: bold; -fx-line-spacing: -0.15em; }
+.h1 { -fx-font-size: 2em; -fx-font-weight: bold; }
+.h2 { -fx-font-size: 1.3em; -fx-font-weight: bold; }
+.strong, .field-label { -fx-font-weight: bold; }
+.field-label { -fx-font-size: 0.92em; }
+.muted { -fx-text-fill: -muted; }
+.price { -fx-font-weight: bold; -fx-font-size: 1.08em; }
+.price-big { -fx-font-weight: bold; -fx-font-size: 1.6em; }
+.sale { -fx-text-fill: -sale; }
+.saving { -fx-text-fill: -brand; }
+.warning { -fx-text-fill: -warn; }
+.stars { -fx-text-fill: #D9A32B; }
+.empty { -fx-padding: 3em 0; -fx-text-fill: -muted; }
+.empty .label { -fx-text-fill: -muted; }
+.error, .note {
+    -fx-background-color: -warn-soft;
+    -fx-background-radius: 0.6em;
+    -fx-text-fill: -warn;
+    -fx-padding: 0.6em 0.9em;
+}
+.hyperlink {
+    -fx-text-fill: -brand;
+    -fx-border-color: transparent;
+    -fx-underline: false;
+    -fx-padding: 0.2em 0.3em;
+}
+.hyperlink:hover, .hyperlink:focused { -fx-underline: true; }
+.icon { -fx-fill: transparent; -fx-stroke: -ink; -fx-stroke-width: 1.7; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; }
+
+/* ---------- Buttons ---------- */
+
+.primary, .secondary, .danger, .ghost, .chip {
+    -fx-background-radius: 0.6em;
+    -fx-background-insets: 0;
+    -fx-border-radius: 0.6em;
+    -fx-border-width: 1.5;
+    -fx-border-color: transparent;
+    -fx-padding: 0.65em 1.35em;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.primary { -fx-background-color: -brand; -fx-text-fill: -on-brand; }
+.primary:hover { -fx-background-color: -brand-hover; }
+.secondary { -fx-background-color: transparent; -fx-border-color: -line; -fx-text-fill: -ink; }
+.secondary:hover { -fx-border-color: -ink; }
+.danger { -fx-background-color: -warn-soft; -fx-text-fill: -warn; }
+.danger:hover { -fx-border-color: -warn; }
+.ghost { -fx-background-color: transparent; -fx-text-fill: -ink; -fx-padding: 0.5em 0.75em; }
+.ghost:hover { -fx-background-color: -soft; }
+.chip { -fx-background-color: -soft; -fx-text-fill: -ink; -fx-padding: 0.55em 1.1em; -fx-font-weight: normal; }
+.chip:hover { -fx-border-color: -muted; }
+.chip:selected { -fx-background-color: -ink; -fx-text-fill: -bg; }
+.primary:focused, .danger:focused, .chip:focused { -fx-border-color: -ink; }
+.secondary:focused, .ghost:focused { -fx-border-color: -brand; }
+.primary:pressed, .secondary:pressed, .danger:pressed, .ghost:pressed, .chip:pressed, .add-button:pressed { -fx-opacity: 0.75; }
+.button:disabled, .chip:disabled { -fx-opacity: 0.4; }
+
+/* ---------- Inputs ---------- */
+
+.text-field, .text-area, .combo-box, .date-picker, .spinner {
+    -fx-background-color: -bg;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0.6em;
+    -fx-border-color: -line;
+    -fx-border-radius: 0.6em;
+    -fx-border-width: 1.5;
+    -fx-text-fill: -ink;
+    -fx-prompt-text-fill: -muted;
+    -fx-highlight-fill: -brand;
+    -fx-highlight-text-fill: -on-brand;
+}
+.text-field { -fx-padding: 0.6em 0.85em; }
+.text-area { -fx-padding: 0.2em; }
+.text-area .content, .text-area .scroll-pane, .text-area .viewport { -fx-background-color: transparent; }
+.combo-box { -fx-cursor: hand; }
+.combo-box > .list-cell { -fx-padding: 0.6em 0.4em 0.6em 0.85em; -fx-background-color: transparent; }
+.combo-box .arrow-button, .date-picker > .arrow-button { -fx-background-color: transparent; }
+.combo-box .arrow { -fx-background-color: -ink; -fx-padding: 0.2em 0.35em; }
+.date-picker > .text-field, .spinner .text-field { -fx-border-color: transparent; -fx-background-color: transparent; }
+.spinner .increment-arrow-button, .spinner .decrement-arrow-button { -fx-background-color: transparent; -fx-cursor: hand; }
+.spinner .increment-arrow, .spinner .decrement-arrow { -fx-background-color: -ink; }
+.text-field:hover, .text-area:hover, .combo-box:hover, .date-picker:hover { -fx-border-color: -muted; }
+.text-field:focused, .text-area:focused, .combo-box:focused, .date-picker:focused, .spinner:focused { -fx-border-color: -brand; }
+.combo-box-popup > .list-view, .context-menu {
+    -fx-background-color: -bg;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0.6em;
+    -fx-border-color: -line;
+    -fx-border-radius: 0.6em;
+    -fx-padding: 0.35em;
+    -fx-effect: null;
+}
+.combo-box-popup > .list-view .list-cell { -fx-padding: 0.6em 0.8em; }
+.menu-item { -fx-padding: 0.55em 1em; -fx-background-radius: 0.45em; }
+.menu-item .label { -fx-text-fill: -ink; }
+.menu-item:focused { -fx-background-color: -soft; }
+.radio-button, .check-box { -fx-text-fill: -ink; -fx-cursor: hand; }
+.radio-button .radio, .check-box .box { -fx-background-color: -muted, -bg; -fx-background-insets: 0, 1.5; }
+.radio-button:selected .dot, .check-box:selected .mark { -fx-background-color: -brand; }
+.radio-button:focused .radio, .check-box:focused .box { -fx-background-color: -brand, -bg; }
+.slider .track { -fx-background-color: -line; -fx-background-radius: 0.25em; }
+.slider .thumb { -fx-background-color: -brand; -fx-background-radius: 3em; -fx-cursor: hand; }
+
+/* ---------- Lists, tables, tabs, scroll bars ---------- */
+
+.scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.scroll-bar { -fx-background-color: transparent; -fx-pref-width: 0.75em; }
+.scroll-bar:horizontal { -fx-pref-height: 0.75em; }
+.scroll-bar .track, .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-shape: ""; -fx-padding: 0; }
+.scroll-bar .thumb { -fx-background-color: -line; -fx-background-radius: 3em; -fx-background-insets: 0.15em; }
+.scroll-bar .thumb:hover, .scroll-bar .thumb:pressed { -fx-background-color: -muted; }
+
+.table-view, .list-view { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; }
+.table-view .column-header, .table-view .filler, .table-view .column-header-background { -fx-background-color: transparent; -fx-size: 2.6em; }
+.table-view .column-header-background { -fx-border-color: transparent transparent -line transparent; -fx-border-width: 1.5; }
+.table-view .column-header .label { -fx-text-fill: -muted; -fx-font-weight: normal; -fx-alignment: center-left; -fx-padding: 0 0 0 0.45em; }
+.table-cell { -fx-padding: 0 0.6em; -fx-alignment: center-left; -fx-border-color: transparent; -fx-text-fill: -ink; }
+.table-row-cell { -fx-background-color: transparent; -fx-border-color: transparent transparent -line transparent; -fx-cell-size: 2.9em; }
+.table-row-cell:empty { -fx-border-color: transparent; }
+.list-cell { -fx-background-color: transparent; -fx-text-fill: -ink; -fx-padding: 0.75em 0.9em; -fx-background-radius: 0.45em; }
+.table-row-cell:filled:hover, .list-cell:filled:hover, .combo-box-popup .list-cell:filled:hover { -fx-background-color: -soft; }
+.table-row-cell:filled:selected, .list-cell:filled:selected { -fx-background-color: -soft; }
+.table-row-cell:filled:selected { -fx-border-color: transparent transparent -brand transparent; }
+.combo-box > .list-cell:filled:hover, .combo-box > .list-cell:filled:selected { -fx-background-color: transparent; }
+
+.tab-pane > .tab-header-area { -fx-padding: 0 0 1.2em 0; }
+.tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: transparent; }
+.tab { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0.3em 0; -fx-border-color: transparent; -fx-border-width: 0 0 2 0; -fx-cursor: hand; }
+.tab-pane { -fx-tab-min-height: 2em; }
+.tab .tab-label { -fx-text-fill: -muted; -fx-padding: 0 1.2em 0 0; }
+.tab:hover .tab-label { -fx-text-fill: -ink; }
+.tab:selected .tab-label { -fx-text-fill: -ink; -fx-font-weight: bold; }
+.tab:selected .focus-indicator { -fx-border-color: transparent; }
+
+.progress-bar > .track { -fx-background-color: -soft; -fx-background-insets: 0; -fx-background-radius: 3em; }
+.progress-bar > .bar { -fx-background-color: -brand; -fx-background-insets: 0; -fx-background-radius: 3em; -fx-padding: 0.22em; }
+
+.tooltip { -fx-background-color: #241A14; -fx-text-fill: #FFFFFF; -fx-background-radius: 0.45em; -fx-font-size: 1em; -fx-effect: null; }
+.dialog-pane { -fx-background-color: -bg; -fx-padding: 0.8em; }
+.dialog-pane .header-panel { -fx-background-color: -bg; }
+.dialog-pane > .content { -fx-padding: 0.6em 0.8em; }
+
+/* ---------- Shared layout ---------- */
+
+.canvas { -fx-background-color: -bg; }
+.page { -fx-padding: 1.6em 2.4em 2em 2.4em; -fx-spacing: 1.7em; }
+.panel { -fx-background-color: -soft; -fx-background-radius: 0; -fx-padding: 1.4em; }
+.row { -fx-padding: 1.1em 0; -fx-border-color: transparent transparent -line transparent; -fx-border-width: 1.5; }
+.tile { -fx-background-color: -tile; -fx-background-radius: 0; }
+
+/* ---------- Header ---------- */
+
+.clickable { -fx-cursor: hand; }
+.user-menu > .label { -fx-padding: 0; -fx-font-weight: bold; }
+.user-menu > .arrow-button { -fx-padding: 0 0 0 0.4em; }
+.user-menu > .arrow-button > .arrow { -fx-background-color: -ink; -fx-padding: 0.2em 0.35em; }
+
+/* ---------- Shop ---------- */
+
+.mint { -fx-background-color: #FBDCC4; }
+.butter { -fx-background-color: #F8E3AC; }
+.coral { -fx-background-color: #F7CDBF; }
+.dot, .dot-active { -fx-background-color: rgba(36, 26, 20, 0.28); -fx-background-insets: 0; -fx-background-radius: 3em; -fx-padding: 0; -fx-min-height: 0.6em; -fx-pref-height: 0.6em; -fx-min-width: 0.6em; -fx-pref-width: 0.6em; -fx-cursor: hand; }
+.dot-active { -fx-background-color: #241A14; -fx-min-width: 1.8em; -fx-pref-width: 1.8em; }
+.dot:hover, .dot:focused { -fx-background-color: #241A14; }
+
+.product-card { -fx-spacing: 0.35em; -fx-cursor: hand; }
+.product-card > .label { -fx-padding: 0.35em 0 0 0; }
+.product-card:hover .product-name { -fx-underline: true; }
+.product-card:focused .tile { -fx-border-color: -brand; -fx-border-width: 2; -fx-border-radius: 0; }
+.product-card > .tile { -fx-padding: 0.8em; }
+.add-button { -fx-background-color: #241A14; -fx-text-fill: #FFFFFF; -fx-background-radius: 0.6em; -fx-background-insets: 0; -fx-font-size: 1.2em; -fx-padding: 0; -fx-min-width: 1.9em; -fx-min-height: 1.9em; -fx-pref-width: 1.9em; -fx-pref-height: 1.9em; -fx-cursor: hand; }
+.add-button:hover, .add-button:focused { -fx-background-color: #F27A1A; }
+.tag { -fx-font-size: 0.88em; -fx-padding: 0.25em 0.75em; -fx-background-radius: 0.4em; }
+.tag-plain { -fx-background-color: #FFFFFF; -fx-text-fill: #241A14; }
+.tag-sale { -fx-background-color: #E30A17; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; }
+.tag-warning { -fx-background-color: #E30A17; -fx-text-fill: #FFFFFF; }
+
+.star { -fx-background-color: transparent; -fx-text-fill: #D9A32B; -fx-font-size: 1.7em; -fx-padding: 0 0.12em; -fx-cursor: hand; }
+.star:hover, .star:focused { -fx-underline: true; }
+.step { -fx-background-color: -soft; -fx-text-fill: -ink; -fx-font-weight: bold; -fx-background-radius: 0.6em; -fx-background-insets: 0; -fx-padding: 0; -fx-min-width: 2.2em; -fx-min-height: 2.2em; -fx-cursor: hand; }
+.step:hover, .step:focused { -fx-background-color: -line; }
+
+/* ---------- Login ---------- */
+
+.login-bar { -fx-padding: 1em 2.4em; }
+.gallery { -fx-padding: 0 1em; -fx-background-color: -soft; }
+.gallery-gap { -fx-padding: 0 0 1em 0; }
+.gallery-tile { -fx-background-radius: 0; -fx-pref-height: 11em; }
+.intro { -fx-background-color: #DD5500; }
+.intro-letter { -fx-text-fill: #FFFFFF; -fx-font-size: 4.6em; -fx-font-weight: bold; }
+.captcha { -fx-background-color: -tile; -fx-background-radius: 0.8em; -fx-border-color: transparent; -fx-border-width: 1.5; -fx-border-radius: 0.8em; }
+.captcha-track { -fx-cursor: hand; -fx-border-color: transparent; -fx-border-width: 1.5; -fx-border-radius: 0.8em; }
+.captcha-track:focused { -fx-border-color: -brand; }
+.captcha-row { -fx-padding: 0 0.8em; }
+.captcha-choice { -fx-background-color: #FFFFFF; -fx-background-radius: 0.6em; -fx-border-color: transparent; -fx-border-width: 1.5; -fx-border-radius: 0.6em; -fx-text-fill: #241A14; -fx-font-weight: bold; -fx-padding: 0.2em 0.6em; -fx-min-height: 38; -fx-min-width: 38; -fx-cursor: hand; }
+.captcha-choice:hover, .captcha-choice:focused { -fx-border-color: #DD5500; }
+.captcha-choice:disabled { -fx-opacity: 0.35; }
+.captcha-bag { -fx-border-color: #DD5500; -fx-border-style: segments(5, 5); -fx-border-width: 1.5; -fx-border-radius: 0.8em; -fx-background-radius: 0.8em; }
+.captcha-bag .icon { -fx-stroke: #DD5500; }
+.captcha-bag.done { -fx-background-color: #DD5500; }
+.captcha-bag.done .icon { -fx-stroke: #FFFFFF; -fx-stroke-width: 2.4; }
+
+/* ---------- Undo ---------- */
+
+.toast { -fx-background-color: #241A14; -fx-background-radius: 0.9em; -fx-padding: 0.7em 0.8em 0.7em 1.5em; -fx-alignment: center-left; -fx-border-color: #5A4B42; -fx-border-radius: 0.9em; }
+.toast .label { -fx-text-fill: #FFFFFF; -fx-padding: 0.4em 0.7em 0.4em 0; }
+.toast-button { -fx-background-color: #F2C14B; -fx-text-fill: #241A14; -fx-font-weight: bold; -fx-background-radius: 0.6em; -fx-background-insets: 0; -fx-padding: 0.45em 1.1em; -fx-cursor: hand; }
+.toast-button:hover, .toast-button:focused { -fx-background-color: #FFFFFF; }
+.shade { -fx-background-color: rgba(18, 12, 9, 0.45); }
+.drawer { -fx-background-color: -bg; -fx-padding: 1.4em 1.6em; }
+
+/* ---------- Messages, games, charts ---------- */
+
+.bubble { -fx-padding: 0.6em 1em; -fx-background-radius: 1em; }
+.bubble-mine { -fx-background-color: -brand; -fx-text-fill: -on-brand; }
+.bubble-theirs { -fx-background-color: -bg; }
+
+.chart { -fx-padding: 0; }
+.chart-title { -fx-font-size: 1.15em; -fx-font-weight: bold; -fx-text-fill: -ink; }
+.chart-plot-background, .chart-legend { -fx-background-color: transparent; }
+.chart-vertical-grid-lines, .chart-alternative-row-fill { -fx-stroke: transparent; -fx-fill: transparent; }
+.chart-horizontal-grid-lines { -fx-stroke: -line; -fx-stroke-dash-array: null; }
+.axis { -fx-tick-label-fill: -muted; -fx-tick-label-font: 0.9em "Arial"; }
+.axis-tick-mark, .axis-minor-tick-mark { -fx-stroke: transparent; }
+.default-color0.chart-bar { -fx-background-color: -chart; -fx-background-insets: 0 1 0 1; -fx-background-radius: 4 4 0 0; }
+.stat-tile, .stat-card { -fx-background-color: -soft; -fx-padding: 1.2em 1.4em; }
+.stat-value { -fx-font-size: 1.7em; -fx-font-weight: bold; }
+.stat-note { -fx-font-size: 0.9em; }
+.stat-time .axis { -fx-tick-label-font: 0.8em "Arial"; }
+.stat-bar > .track { -fx-background-color: transparent; }
+.stat-bar > .bar { -fx-background-color: -chart; -fx-background-radius: 0 4 4 0; -fx-padding: 0.3em; }
+
+/* Order confirmation */
+.placed-badge { -fx-background-color: #F27A1A; -fx-background-radius: 50em; -fx-min-width: 13em; -fx-min-height: 13em; -fx-max-width: 13em; -fx-max-height: 13em; }
+.placed-tick { -fx-stroke: #FFFFFF; -fx-stroke-width: 11; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; -fx-fill: transparent; }
+.placed-coupon { -fx-background-color: #F8E3AC; -fx-background-radius: 0.9em; -fx-padding: 1em 1.4em; }
+.placed-coupon .label { -fx-text-fill: #241A14; }
+
+/* Campaign price */
+.old-price { -fx-text-fill: -muted; -fx-font-size: 0.92em; }
+.old-price .text { -fx-strikethrough: true; }
+
+/* Welcome view of the login window */
+.welcome-text { -fx-padding: 0.6em 2.4em 1.8em 2.4em; }
+.showcase-panel { -fx-alignment: center; }
+
+/* Reward path */
+.path-circle { -fx-alignment: center; -fx-font-weight: bold; -fx-font-size: 1.15em; -fx-background-radius: 3em; -fx-min-width: 2.8em; -fx-min-height: 2.8em; }
+.path-open { -fx-background-color: -brand; -fx-text-fill: -on-brand; }
+.path-closed { -fx-background-color: -soft; -fx-text-fill: -muted; }
+.path-line { -fx-max-height: 4; -fx-pref-height: 4; }
+.path-line-open { -fx-background-color: -brand; }
+.path-line-closed { -fx-background-color: -line; }
+.path-text { -fx-text-alignment: center; -fx-alignment: top-center; -fx-font-size: 0.92em; -fx-min-height: 2.6em; -fx-padding: 0 0.7em; }
+
+/* ---------- Bauhaus-inspired Product Detail Page ---------- */
+
+.pdp-breadcrumb {
+    -fx-padding: 0 0 0.8em 0;
+    -fx-border-color: transparent transparent -line transparent;
+    -fx-border-width: 1;
+}
+.pdp-gallery-stage {
+    -fx-background-color: -tile;
+    -fx-background-radius: 0;
+    -fx-border-color: -line;
+    -fx-border-radius: 0;
+    -fx-border-width: 1;
+    -fx-padding: 1.4em;
+}
+.pdp-thumb {
+    -fx-background-color: -tile;
+    -fx-text-fill: #241A14;
+    -fx-background-radius: 0.6em;
+    -fx-border-color: -line;
+    -fx-border-radius: 0.6em;
+    -fx-border-width: 1.5;
+    -fx-padding: 0.45em 0.85em;
+    -fx-cursor: hand;
+}
+.pdp-thumb:hover { -fx-border-color: -muted; }
+.pdp-thumb-active { -fx-border-color: -brand; -fx-border-width: 2; }
+.pdp-buybox {
+    -fx-background-color: -soft;
+    -fx-background-radius: 0;
+    -fx-border-color: -line;
+    -fx-border-radius: 0;
+    -fx-border-width: 1;
+    -fx-padding: 1.4em 1.5em;
+}
+.pdp-price-box {
+    -fx-background-color: -bg;
+    -fx-background-radius: 0;
+    -fx-border-color: -line;
+    -fx-border-radius: 0;
+    -fx-border-width: 1;
+    -fx-padding: 0.9em 1.1em;
+}
+.pdp-stock-dot {
+    -fx-min-width: 0.65em;
+    -fx-min-height: 0.65em;
+    -fx-max-width: 0.65em;
+    -fx-max-height: 0.65em;
+    -fx-background-radius: 3em;
+}
+.pdp-dot-ok { -fx-background-color: #1F7A5C; }
+.pdp-dot-low { -fx-background-color: #D9A32B; }
+.pdp-dot-out { -fx-background-color: -warn; }
+.pdp-divider {
+    -fx-background-color: -line;
+    -fx-min-height: 1;
+    -fx-max-height: 1;
+}
+.pdp-perk-list {
+    -fx-padding: 0.2em 0 0 0;
+}
+.pdp-perk-dot {
+    -fx-text-fill: -brand;
+    -fx-font-weight: bold;
+}
+.pdp-tabs {
+    -fx-padding: 0.4em 0 0 0;
+}
+.pdp-tabs > .tab-header-area {
+    -fx-padding: 0 0 0.8em 0;
+    -fx-border-color: transparent transparent -line transparent;
+    -fx-border-width: 0 0 1.5 0;
+}
+.pdp-tabs .tab:selected {
+    -fx-border-color: transparent transparent -brand transparent;
+    -fx-border-width: 0 0 2.5 0;
+}
+.pdp-spec-row {
+    -fx-padding: 0.7em 0.9em;
+    -fx-border-color: transparent transparent -line transparent;
+    -fx-border-width: 1;
+}
+.pdp-spec-row-alt {
+    -fx-background-color: -soft;
+    -fx-background-radius: 0.45em;
+}
+.pdp-spec-key {
+    -fx-text-fill: -muted;
+    -fx-font-weight: bold;
+}
+.pdp-spec-val {
+    -fx-text-fill: -ink;
+}
