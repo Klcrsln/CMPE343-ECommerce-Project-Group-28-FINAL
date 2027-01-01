@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="page" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.AdminController">
+    <TabPane fx:id="tabs" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <Tab text="%admin.applications">
+            <HBox spacing="32">
+                <VBox spacing="12" HBox.hgrow="ALWAYS">
+                    <TableView fx:id="applications" VBox.vgrow="ALWAYS"/>
+                    <HBox spacing="10">
+                        <Button fx:id="approveButton" onAction="#approve" styleClass="primary" text="%admin.approve"/>
+                        <Button fx:id="rejectButton" onAction="#reject" styleClass="danger" text="%admin.reject"/>
+                    </HBox>
+                </VBox>
+                <VBox minWidth="300" prefWidth="320" spacing="10" styleClass="panel">
+                    <Label styleClass="h2" text="%admin.carrier"/>
+                    <TextField fx:id="carrierUsername" promptText="%auth.username"/>
+                    <PasswordField fx:id="carrierPassword" promptText="%auth.password"/>
+                    <TextField fx:id="carrierName" promptText="%auth.firstname"/>
+                    <TextField fx:id="carrierSurname" promptText="%auth.lastname"/>
+                    <TextField fx:id="carrierEmail" promptText="%auth.email"/>
+                    <Button onAction="#createCarrier" styleClass="primary" text="%admin.create"/>
+                </VBox>
+            </HBox>
+        </Tab>
+        <Tab text="%admin.reports">
+            <VBox spacing="12">
+                <TableView fx:id="reports" VBox.vgrow="ALWAYS"/>
+                <HBox spacing="10">
+                    <Button fx:id="banButton" onAction="#banReported" styleClass="danger" text="%admin.report.ban"/>
+                    <Button fx:id="dismissButton" onAction="#dismissReport" styleClass="secondary" text="%admin.dismiss"/>
+                </HBox>
+            </VBox>
+        </Tab>
+        <Tab text="%admin.campaigns">
+            <HBox spacing="32">
+                <VBox spacing="12" HBox.hgrow="ALWAYS">
+                    <TableView fx:id="campaigns" VBox.vgrow="ALWAYS"/>
+                    <HBox spacing="10">
+                        <Button fx:id="campaignButton" onAction="#toggleCampaign" styleClass="secondary" text="%admin.toggle"/>
+                        <Button fx:id="deleteCampaignButton" onAction="#deleteCampaign" styleClass="danger" text="%btn.delete"/>
+                    </HBox>
+                </VBox>
+                <VBox minWidth="300" prefWidth="320" spacing="8" styleClass="panel">
+                    <Label styleClass="h2" text="%admin.newcampaign"/>
+                    <HBox spacing="8"><TextField fx:id="campaignTitle" promptText="%admin.campaigntitle"/><TextField fx:id="campaignTitleEn" promptText="%admin.campaigntitle.en"/></HBox>
+                    <ComboBox fx:id="campaignCategory" maxWidth="Infinity"/>
+                    <Label fx:id="percentLabel" styleClass="field-label"/>
+                    <Slider fx:id="percentSlider" blockIncrement="1" max="80" min="1" value="15"/>
+                    <Label styleClass="field-label" text="%admin.start"/>
+                    <HBox spacing="8"><DatePicker fx:id="startDate"/><TextField fx:id="startTime" minWidth="78" prefWidth="78" text="00:00"/></HBox>
+                    <Label styleClass="field-label" text="%admin.end"/>
+                    <HBox spacing="8"><DatePicker fx:id="endDate"/><TextField fx:id="endTime" minWidth="78" prefWidth="78" text="23:59"/></HBox>
+                    <Button onAction="#createCampaign" styleClass="primary" text="%admin.schedule"/>
+                </VBox>
+            </HBox>
+        </Tab>
+        <Tab text="%admin.users">
+            <VBox spacing="12">
+                <TextField fx:id="userSearch" promptText="%admin.search.users"/>
+                <TableView fx:id="users" VBox.vgrow="ALWAYS"/>
+                <HBox spacing="10">
+                    <Button fx:id="banUserButton" onAction="#toggleUserBan" styleClass="danger" text="%admin.ban"/>
+                    <Button fx:id="resetPasswordButton" onAction="#resetPassword" styleClass="secondary" text="%admin.reset"/>
+                </HBox>
+            </VBox>
+        </Tab>
+        <Tab text="%admin.products">
+            <VBox spacing="12">
+                <TextField fx:id="productSearch" promptText="%admin.search.products"/>
+                <TableView fx:id="products" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </Tab>
+        <Tab text="%admin.orders">
+            <VBox spacing="12">
+                <TextField fx:id="orderSearch" promptText="%admin.search.orders"/>
+                <TableView fx:id="ordersTable" VBox.vgrow="ALWAYS"/>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <ComboBox fx:id="carrierAssignBox" prefWidth="220"/>
+                    <Button fx:id="assignCarrierButton" onAction="#assignCarrier" styleClass="primary" text="%admin.assign"/>
+                    <Button fx:id="cancelOrderButton" onAction="#cancelAdminOrder" styleClass="danger" text="%order.cancel"/>
+                </HBox>
+            </VBox>
+        </Tab>
+        <Tab text="%admin.coupons">
+            <HBox spacing="32">
+                <VBox spacing="12" HBox.hgrow="ALWAYS">
+                    <TableView fx:id="couponsTable" VBox.vgrow="ALWAYS"/>
+                    <Button fx:id="toggleCouponButton" onAction="#toggleCoupon" styleClass="secondary" text="%admin.toggle"/>
+                </VBox>
+                <VBox minWidth="290" prefWidth="310" spacing="8" styleClass="panel">
+                    <Label styleClass="h2" text="%admin.newcoupon"/>
+                    <TextField fx:id="couponCodeField" promptText="%admin.coupon.code"/>
+                    <ComboBox fx:id="couponTypeBox" maxWidth="Infinity"/>
+                    <TextField fx:id="couponValueField" promptText="%admin.coupon.value"/>
+                    <TextField fx:id="couponMinField" text="0" promptText="%admin.coupon.min"/>
+                    <TextField fx:id="couponPointsField" text="100" promptText="%admin.coupon.points"/>
+                    <Button onAction="#createCoupon" styleClass="primary" text="%admin.coupon.create"/>
+                </VBox>
+            </HBox>
+        </Tab>
+    </TabPane>
+</VBox>
