@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane fx:id="root" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.UndoController">
+    <Region fx:id="shade" onMouseClicked="#close" styleClass="shade"/>
+    <VBox fx:id="drawer" maxWidth="380" spacing="14" styleClass="drawer" StackPane.alignment="CENTER_RIGHT">
+        <HBox alignment="CENTER_LEFT">
+            <Label styleClass="h2" text="%undo.title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button onAction="#close" styleClass="ghost" text="%btn.close"/>
+        </HBox>
+        <Label styleClass="muted" text="%undo.hint" wrapText="true"/>
+        <Button fx:id="lastButton" maxWidth="Infinity" onAction="#undoLast" styleClass="primary" text="%nav.undo"/>
+        <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+            <VBox fx:id="list"/>
+        </ScrollPane>
+    </VBox>
+</StackPane>

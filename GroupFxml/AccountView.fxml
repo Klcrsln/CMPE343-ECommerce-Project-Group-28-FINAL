@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.AccountController">
+    <VBox maxWidth="760" styleClass="page">
+        <HBox alignment="CENTER_LEFT" spacing="18">
+            <StackPane fx:id="avatar"/>
+            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                <Label styleClass="h1" text="%nav.account"/>
+                <Label fx:id="userLabel" styleClass="muted"/>
+            </VBox>
+            <Button fx:id="choosePhotoButton" minWidth="-Infinity" onAction="#choosePhoto" styleClass="secondary"/>
+            <Button fx:id="turnPhotoButton" minWidth="-Infinity" onAction="#turnPhoto" styleClass="ghost" text="%photo.turn"/>
+            <Button fx:id="removePhotoButton" minWidth="-Infinity" onAction="#removePhoto" styleClass="ghost" text="%photo.remove"/>
+        </HBox>
+        <VBox fx:id="loyaltyBox" spacing="8" styleClass="panel">
+            <HBox alignment="BASELINE_LEFT" spacing="12">
+                <Label styleClass="h2" text="%account.loyalty"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="loyaltyTier" styleClass="strong"/>
+            </HBox>
+            <ProgressBar fx:id="loyaltyBar" maxWidth="Infinity" progress="0"/>
+            <Label fx:id="loyaltyText" styleClass="muted" wrapText="true"/>
+        </VBox>
+        <HBox spacing="40">
+            <VBox prefWidth="360" spacing="10" HBox.hgrow="ALWAYS">
+                <Label styleClass="h2" text="%account.profile"/>
+                <Label styleClass="field-label" text="%auth.firstname"/>
+                <TextField fx:id="nameField"/>
+                <Label styleClass="field-label" text="%auth.lastname"/>
+                <TextField fx:id="surnameField"/>
+                <Label styleClass="field-label" text="%auth.email"/>
+                <TextField fx:id="emailField"/>
+                <Button onAction="#saveProfile" styleClass="primary" text="%btn.save"/>
+            </VBox>
+            <VBox prefWidth="360" spacing="10" HBox.hgrow="ALWAYS">
+                <Label styleClass="h2" text="%account.password"/>
+                <Label styleClass="field-label" text="%account.old"/>
+                <PasswordField fx:id="oldPassword"/>
+                <Label styleClass="field-label" text="%account.new"/>
+                <PasswordField fx:id="newPassword"/>
+                <Button onAction="#changePassword" styleClass="secondary" text="%account.change"/>
+            </VBox>
+        </HBox>
+        <HBox fx:id="sellerBox" alignment="CENTER_LEFT" spacing="16" styleClass="panel">
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label styleClass="h2" text="%account.seller"/>
+                <Label fx:id="sellerStatus" styleClass="muted"/>
+            </VBox>
+            <Button fx:id="applyButton" minWidth="-Infinity" onAction="#apply" styleClass="primary" text="%account.apply"/>
+        </HBox>
+        <!-- Saved Address Book -->
+        <VBox fx:id="addressBox" spacing="10" styleClass="panel">
+            <Label styleClass="h2" text="%account.addresses"/>
+            <HBox spacing="10">
+                <TextField fx:id="addrLabelField" prefWidth="150" promptText="%address.label.prompt"/>
+                <TextField fx:id="addrFullField" promptText="%cart.address.prompt" HBox.hgrow="ALWAYS"/>
+                <Button minWidth="-Infinity" onAction="#addAddress" styleClass="primary" text="%address.add"/>
+            </HBox>
+            <VBox fx:id="addressList" spacing="4"/>
+        </VBox>
+    </VBox>
+</ScrollPane>

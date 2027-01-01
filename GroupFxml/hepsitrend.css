@@ -406,3 +406,335 @@
 .pdp-spec-val {
     -fx-text-fill: -ink;
 }
+
+/* ---------- Marketplace Layout (Hepsiburada structure, HepsiTrend palette) ---------- */
+
+.hb-header-wrap {
+    -fx-background-color: -bg;
+}
+.hb-utility-bar {
+    -fx-padding: 0.25em 2.2em 0.1em 2.2em;
+    -fx-background-color: -bg;
+}
+.hb-util-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -muted;
+    -fx-font-size: 0.86em;
+    -fx-padding: 0.2em 0.5em;
+    -fx-cursor: hand;
+}
+.hb-util-btn:hover { -fx-text-fill: -ink; }
+
+.hb-main-header {
+    -fx-padding: 0.45em 2.2em 0.75em 2.2em;
+    -fx-background-color: -bg;
+}
+.hb-brand {
+    -fx-text-fill: -brand;
+    -fx-font-size: 1.65em;
+}
+.hb-search {
+    -fx-background-color: -bg;
+    -fx-background-radius: 0.6em;
+    -fx-border-color: -line;
+    -fx-border-radius: 0.6em;
+    -fx-border-width: 1.8;
+    -fx-padding: 0.62em 1.1em;
+}
+.hb-search:focused { -fx-border-color: -brand; }
+
+.hb-account-btn {
+    -fx-background-color: -bg;
+    -fx-border-color: -line;
+    -fx-border-radius: 0.6em;
+    -fx-background-radius: 0.6em;
+    -fx-border-width: 1.5;
+    -fx-padding: 0.52em 0.95em;
+    -fx-cursor: hand;
+}
+.hb-account-btn:hover { -fx-border-color: -brand; }
+
+.hb-cart-btn {
+    -fx-background-color: -brand;
+    -fx-text-fill: -on-brand;
+    -fx-font-weight: bold;
+    -fx-background-radius: 0.6em;
+    -fx-border-radius: 0.6em;
+    -fx-padding: 0.58em 1.15em;
+    -fx-cursor: hand;
+}
+.hb-cart-btn:hover { -fx-background-color: -brand-hover; }
+.icon-on-brand {
+    -fx-fill: transparent;
+    -fx-stroke: -on-brand;
+    -fx-stroke-width: 1.8;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+/* Accent stripe using our own forest/mint/gold/coral palette */
+.hb-stripe-1 { -fx-background-color: #DD5500; }
+.hb-stripe-2 { -fx-background-color: #F27A1A; }
+.hb-stripe-3 { -fx-background-color: #F2C14B; }
+.hb-stripe-4 { -fx-background-color: #FBDCC4; }
+.hb-stripe-5 { -fx-background-color: #E30A17; }
+
+.hb-nav-strip {
+    -fx-background-color: -soft;
+    -fx-padding: 0.35em 2.2em;
+    -fx-border-color: transparent transparent -line transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.hb-nav-item {
+    -fx-background-color: transparent;
+    -fx-text-fill: -muted;
+    -fx-font-weight: bold;
+    -fx-font-size: 0.92em;
+    -fx-padding: 0.45em 0.95em;
+    -fx-background-radius: 0.45em;
+    -fx-cursor: hand;
+}
+.hb-nav-item:hover { -fx-text-fill: -ink; -fx-background-color: -bg; }
+.hb-nav-item:active { -fx-text-fill: -brand; -fx-background-color: -bg; }
+
+/* Spotlight shortcut strip */
+.hb-shop-page { -fx-spacing: 1.4em; }
+.hb-spotlight-row { -fx-padding: 0.2em 0 0.1em 0; }
+.hb-spot-item {
+    -fx-padding: 0.5em 0.4em;
+    -fx-background-radius: 0;
+    -fx-cursor: hand;
+}
+.hb-spot-item:hover { -fx-background-color: -soft; }
+.hb-spot-label {
+    -fx-font-size: 0.85em;
+    -fx-font-weight: bold;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+}
+
+/* Deal of the Day right hero card */
+.hb-deal-card {
+    -fx-background-color: -soft;
+    -fx-background-radius: 0;
+    -fx-padding: 0.95em 1.05em 1.05em 1.05em;
+}
+.hb-deal-heading {
+    -fx-text-fill: -brand;
+    -fx-font-size: 1.25em;
+    -fx-font-weight: bold;
+}
+.hb-deal-inner {
+    -fx-background-color: -bg;
+    -fx-background-radius: 0;
+    -fx-padding: 0.85em 1em;
+}
+.hb-deal-image {
+    -fx-background-color: -tile;
+    -fx-background-radius: 0;
+    -fx-padding: 0.55em;
+    -fx-min-height: 8.5em;
+}
+
+/* Marketplace bordered product card — sharp 90-degree corners */
+.hb-card {
+    -fx-background-color: -bg;
+    -fx-background-radius: 0;
+    -fx-border-color: -line;
+    -fx-border-radius: 0;
+    -fx-border-width: 1.2;
+    -fx-spacing: 0;
+}
+.hb-card:hover { -fx-border-color: -brand; }
+.hb-card-media {
+    -fx-background-color: -tile;
+    -fx-background-radius: 0;
+    -fx-padding: 0.75em;
+}
+.fav-button {
+    -fx-background-color: -bg;
+    -fx-text-fill: -brand;
+    -fx-border-color: -line;
+    -fx-border-width: 1;
+    -fx-font-size: 1.05em;
+    -fx-padding: 0.1em 0.42em;
+    -fx-cursor: hand;
+}
+.fav-button:hover { -fx-border-color: -brand; }
+.hb-card-body { -fx-padding: 0.75em 0.85em 0.85em 0.85em; }
+.hb-discount-badge {
+    -fx-background-color: #E30A17;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 0.88em;
+    -fx-font-weight: bold;
+    -fx-padding: 0.12em 0.45em;
+    -fx-background-radius: 0.35em;
+}
+
+/* ---------- Campaign posters ---------- */
+
+.poster-text { -fx-padding: 1.2em 0 1.2em 2.1em; }
+.poster-title { -fx-font-size: 2.15em; -fx-font-weight: bold; -fx-line-spacing: -0.2em; }
+.poster-percent { -fx-font-size: 3.2em; -fx-font-weight: bold; -fx-padding: -0.06em 0.22em; -fx-background-color: #E30A17; -fx-background-radius: 0.14em; }
+.poster-off { -fx-font-size: 1.35em; -fx-font-weight: bold; }
+.poster-shade { -fx-background-radius: 0; }
+.poster-dark .poster-shade { -fx-background-color: linear-gradient(to right, rgba(20, 13, 9, 0.72) 0%, rgba(20, 13, 9, 0.45) 40%, transparent 62%); }
+.poster-light .poster-shade { -fx-background-color: linear-gradient(to right, rgba(255, 250, 240, 0.60) 0%, rgba(255, 250, 240, 0.35) 38%, transparent 58%); }
+.poster-dark .label { -fx-text-fill: #FFFFFF; }
+.poster-light .label { -fx-text-fill: #241A14; }
+.poster-dark .poster-percent, .poster-light .poster-percent, .poster-dark .poster-off { -fx-text-fill: #FFFFFF; }
+.poster-light .poster-off { -fx-text-fill: #E30A17; }
+.poster-button { -fx-background-color: #DD5500; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-background-radius: 0.6em; -fx-background-insets: 0; -fx-padding: 0.65em 1.4em; -fx-cursor: hand; }
+.poster-button:hover, .poster-button:focused { -fx-background-color: #BF4700; }
+.poster-dark .poster-button { -fx-background-color: #FFFFFF; -fx-text-fill: #241A14; }
+.poster-dark .poster-button:hover, .poster-dark .poster-button:focused { -fx-background-color: #F2C14B; }
+.poster-dark .dot { -fx-background-color: rgba(255, 255, 255, 0.45); }
+.poster-dark .dot-active, .poster-dark .dot:hover, .poster-dark .dot:focused { -fx-background-color: #FFFFFF; }
+
+.countdown-box { -fx-background-color: rgba(24, 15, 10, 0.78); -fx-background-radius: 0.6em; -fx-padding: 0.35em 0; -fx-min-width: 4em; }
+.countdown .label { -fx-text-fill: #FFFFFF; }
+.countdown .countdown-number { -fx-font-size: 1.35em; -fx-font-weight: bold; }
+.countdown .countdown-unit { -fx-font-size: 0.8em; }
+.countdown .countdown-greeting { -fx-font-size: 1.2em; -fx-font-weight: bold; }
+
+.promo-card { -fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent; -fx-border-width: 2; -fx-border-radius: 0; -fx-padding: 2; -fx-pref-height: 19em; -fx-cursor: hand; }
+.promo-card:hover, .promo-card:focused { -fx-border-color: -brand; }
+.promo-shade { -fx-background-radius: 0; -fx-background-color: linear-gradient(to top, rgba(20, 13, 9, 0.82) 0%, rgba(20, 13, 9, 0.45) 35%, transparent 65%); }
+.promo-text { -fx-padding: 1.1em 1.3em; }
+.promo-text .label { -fx-text-fill: #FFFFFF; }
+
+/* ---------- New Year gift set banner ---------- */
+
+.festive { -fx-background-color: #14100B; }
+.festive-shade { -fx-background-color: linear-gradient(to right, rgba(12, 8, 4, 0.62) 0%, rgba(12, 8, 4, 0.35) 32%, transparent 52%); }
+.festive-text { -fx-padding: 0 0 0 3.6em; -fx-spacing: 0.7em; }
+.festive .label { -fx-text-fill: #FFFFFF; }
+
+/* ---------- Sections with a large photo ---------- */
+
+.thin-link { -fx-background-color: transparent; -fx-background-insets: 0; -fx-background-radius: 0; -fx-text-fill: -ink; -fx-padding: 0.5em 0 0.35em 0; -fx-border-color: transparent transparent -ink transparent; -fx-border-width: 1; -fx-cursor: hand; }
+.thin-link:hover, .thin-link:focused { -fx-text-fill: -brand; -fx-border-color: transparent transparent -brand transparent; }
+.festive .thin-link { -fx-text-fill: #FFFFFF; -fx-border-color: transparent transparent #FFFFFF transparent; }
+.festive .thin-link:hover, .festive .thin-link:focused { -fx-text-fill: #F2C14B; -fx-border-color: transparent transparent #F2C14B transparent; }
+.square-add { -fx-background-color: transparent; -fx-background-insets: 0; -fx-background-radius: 0.45em; -fx-border-radius: 0.45em; -fx-border-color: -ink; -fx-border-width: 1; -fx-text-fill: -ink; -fx-font-size: 1.15em; -fx-padding: 0; -fx-min-width: 2em; -fx-min-height: 2em; -fx-cursor: hand; }
+.square-add:hover, .square-add:focused { -fx-background-color: -ink; -fx-text-fill: -sand; }
+.collection-panel { -fx-background-color: -sand; -fx-padding: 1.2em 2.4em; -fx-spacing: 0.6em; }
+.collection-facts { -fx-border-color: -sand-line transparent -sand-line transparent; -fx-border-width: 1; -fx-padding: 0.6em 0; -fx-spacing: 1em; }
+.collection-row { -fx-border-color: transparent transparent -sand-line transparent; -fx-border-width: 1; -fx-padding: 0.45em 0; }
+.collection-name { -fx-background-color: transparent; -fx-background-insets: 0; -fx-text-fill: -ink; -fx-padding: 0; -fx-graphic-text-gap: 1em; -fx-alignment: center-left; -fx-cursor: hand; }
+.collection-name:hover, .collection-name:focused { -fx-underline: true; }
+.collection-picture { -fx-background-color: #FFFFFF; -fx-min-width: 50; -fx-min-height: 46; }
+.second-hand { -fx-spacing: 3em; }
+.second-hand-tile { -fx-background-color: #ECEAE3; }
+.second-hand-open { -fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-alignment: center; -fx-cursor: hand; }
+.second-hand-open:focused { -fx-border-color: -brand; -fx-border-width: 2; }
+.second-hand-tile .square-add { -fx-background-color: #FFFFFF; -fx-border-color: #FFFFFF; -fx-text-fill: #241A14; -fx-translate-x: -8; -fx-translate-y: -8; }
+.second-hand-tile .square-add:hover, .second-hand-tile .square-add:focused { -fx-background-color: #241A14; -fx-text-fill: #FFFFFF; }
+.round-badge { -fx-background-color: #E30A17; -fx-background-radius: 5em; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-alignment: center; -fx-min-width: 3.9em; -fx-min-height: 3.9em; -fx-translate-x: -10; -fx-translate-y: 10; }
+
+/* ---------- New Year login ---------- */
+
+.newyear-scene .poster-shade { -fx-background-radius: 0; }
+.newyear-snow { -fx-fill: #FFFFFF; }
+.newyear-flake { -fx-stroke: #FFFFFF; -fx-stroke-width: 1.6; -fx-stroke-line-cap: round; }
+.newyear-night, .newyear-gallery { -fx-background-color: #7C1614; }
+
+/* ---------- Shop filters ---------- */
+
+.filter-panel { -fx-border-color: -line; -fx-border-radius: 0; -fx-padding: 0.3em 1.1em; }
+.filter-panel > .hyperlink { -fx-padding: 0.7em 0 0.3em 0; }
+.filter-group { -fx-padding: 1em 0; -fx-border-color: transparent transparent -line transparent; }
+
+.filter-group .text-field { -fx-padding: 0.5em 0.7em; }
+
+/* Support assistant: chat window */
+.support { -fx-background-color: -bg; -fx-background-radius: 0.9em; -fx-border-color: -line; -fx-border-radius: 0.9em; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 24, 0, 0, 6); }
+.support-head { -fx-background-color: -brand; -fx-background-radius: 0.8em 0.8em 0 0; -fx-padding: 0.8em 0.8em 0.8em 1.1em; }
+.support-title { -fx-text-fill: -on-brand; -fx-font-weight: bold; -fx-font-size: 1.1em; }
+.support-hint { -fx-text-fill: -on-brand; -fx-font-size: 0.85em; }
+.support-close { -fx-background-color: transparent; -fx-background-radius: 0.6em; -fx-text-fill: -on-brand; -fx-border-color: transparent; -fx-border-radius: 0.6em; -fx-cursor: hand; }
+.support-close:hover { -fx-background-color: -brand-hover; }
+.support-close:focused { -fx-border-color: -on-brand; }
+.support-chat { -fx-padding: 1em; }
+.support-write { -fx-padding: 0.7em 1em 1em 1em; }
+.bubble-support { -fx-background-color: -soft; }
+.support-product { -fx-background-color: transparent; -fx-background-radius: 0; -fx-alignment: center-left; -fx-border-color: -line; -fx-border-radius: 0; -fx-border-width: 1; -fx-padding: 0.5em 0.7em; -fx-cursor: hand; }
+.support-product:hover, .support-product:focused { -fx-border-color: -brand; }
+.support-product HBox { -fx-alignment: center-left; }
+
+/* ---------- Try-on page ---------- */
+.tryon-stage { -fx-background-color: #f0f0f0; -fx-border-color: -line; }
+.tryon-garment { -fx-cursor: move; }
+.tryon-waiting { -fx-background-color: rgba(255, 255, 255, 0.82); }
+.tryon-waiting .strong { -fx-text-fill: #241A14; }
+.tryon-waiting .progress-indicator { -fx-progress-color: #DD5500; }
+
+/* ---------- Company page and footer ---------- */
+.footer { -fx-padding: 3em 0 1.6em 0; -fx-border-color: -line transparent transparent transparent; }
+.footer-brand { -fx-font-size: 2em; -fx-font-weight: bold; }
+.footer-title { -fx-font-weight: bold; -fx-font-size: 0.92em; -fx-padding: 0 0 0.4em 0; }
+.footer .hyperlink, .info-link { -fx-text-fill: -ink; -fx-padding: 0; }
+.footer .hyperlink:hover, .footer .hyperlink:focused, .info-link:hover, .info-link:focused { -fx-text-fill: -brand; }
+.footer .footer-contact { -fx-font-weight: bold; -fx-underline: true; }
+.info-current { -fx-font-weight: bold; -fx-padding: 0; }
+.info-text { -fx-line-spacing: 0.3em; }
+.about-hero { -fx-background-color: -soft; }
+.about-hero-text { -fx-padding: 2.6em; }
+.path-hero-text { -fx-padding: 0.7em 2em; }
+.about-kicker { -fx-text-fill: -brand; -fx-font-weight: bold; -fx-font-size: 0.92em; }
+.about-text { -fx-line-spacing: 0.25em; }
+.about-card { -fx-border-color: -line; -fx-border-width: 1.5; -fx-padding: 1.4em; }
+.about-avatar { -fx-background-color: -brand; -fx-background-radius: 3em; -fx-min-height: 52; -fx-pref-height: 52; -fx-min-width: 52; }
+.about-initials { -fx-text-fill: -on-brand; -fx-font-weight: bold; -fx-font-size: 1.15em; }
+.about-licence { -fx-border-color: transparent transparent -line transparent; -fx-padding: 0.8em 0; }
+
+/* ---------- Product stickers ---------- */
+.sticker-ring { -fx-fill: transparent; -fx-stroke: #FFFFFF; -fx-stroke-width: 1.4; }
+.sticker-text { -fx-alignment: center; -fx-spacing: -1; }
+.sticker-text .label { -fx-text-fill: #FFFFFF; -fx-font-weight: bold; }
+.sticker-icon { -fx-fill: #FFD43B; }
+.sticker-best-seller .sticker-back { -fx-fill: #F27A1A; }
+.sticker-super-deal .sticker-back { -fx-fill: linear-gradient(to bottom right, #FF2D55, #7A28E0); }
+.sticker-good-value .sticker-back { -fx-fill: #E30A17; }
+
+/* ---------- Inbox and stories ---------- */
+
+.inbox-list { -fx-padding: 1.4em 1.2em 0.6em 1.6em; -fx-border-color: transparent -line transparent transparent; -fx-border-width: 1.5; }
+.inbox-list .list-cell { -fx-padding: 0.55em 0.6em; }
+.inbox-header { -fx-padding: 0.9em 1.6em; -fx-border-color: transparent transparent -line transparent; -fx-border-width: 1.5; }
+.inbox-chat { -fx-padding: 1.2em 1.6em; }
+.inbox-chat .bubble-theirs { -fx-background-color: -soft; }
+.inbox-write { -fx-padding: 0.9em 1.6em; }
+.contact-name { -fx-font-size: 1.05em; }
+.avatar { -fx-background-color: -sand; -fx-background-radius: 5em; -fx-text-fill: -ink; -fx-font-weight: bold; -fx-alignment: center; }
+.unread { -fx-background-color: -brand; -fx-background-radius: 1em; -fx-text-fill: -on-brand; -fx-font-size: 0.85em; -fx-font-weight: bold; -fx-padding: 0.15em 0.6em; }
+
+.story-ring { -fx-padding: 4; -fx-border-color: transparent; -fx-border-radius: 5em; -fx-border-width: 2.5; }
+.story-new { -fx-border-color: linear-gradient(to top right, #F2B632, #DD5500, #E30A17); }
+.story-seen { -fx-border-color: -line; }
+.story-label { -fx-font-size: 0.85em; -fx-wrap-text: false; -fx-alignment: center; }
+.story-plus { -fx-background-color: -brand; -fx-background-radius: 1em; -fx-border-color: -bg; -fx-border-radius: 1em; -fx-border-width: 2; -fx-text-fill: -on-brand; -fx-font-weight: bold; -fx-alignment: center; -fx-min-width: 1.7em; -fx-min-height: 1.7em; -fx-cursor: hand; }
+.story-preview { -fx-background-color: #1A1614; }
+
+/* Stories stay dark in both themes, so that only the photo shines. */
+.story-shade { -fx-background-color: rgba(18, 12, 9, 0.88); }
+.story-card { -fx-background-color: #1A1614; }
+.story-touch { -fx-cursor: hand; }
+.story-top { -fx-padding: 0.9em 1em 2.2em 1em; -fx-background-color: linear-gradient(to bottom, rgba(18, 12, 9, 0.7), transparent); }
+.story-bottom { -fx-padding: 2.6em 1em 1em 1em; -fx-background-color: linear-gradient(to top, rgba(18, 12, 9, 0.85), transparent); }
+.story-bar { -fx-pref-height: 3; -fx-min-height: 3; -fx-max-height: 3; -fx-padding: 0; }
+.story-bar > .track { -fx-background-color: rgba(255, 255, 255, 0.4); -fx-background-insets: 0; -fx-background-radius: 2; }
+.story-bar > .bar { -fx-background-color: #FFFFFF; -fx-background-insets: 0; -fx-background-radius: 2; -fx-padding: 1.5; }
+.story-name, .story-name:visited { -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-border-color: transparent; }
+.story-time { -fx-text-fill: rgba(255, 255, 255, 0.8); }
+.story-caption { -fx-text-fill: #FFFFFF; -fx-font-size: 1.2em; -fx-font-weight: bold; }
+.story-close, .story-arrow { -fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-cursor: hand; }
+.story-close { -fx-font-size: 1.15em; -fx-padding: 0.2em 0.5em; }
+.story-arrow { -fx-background-color: rgba(255, 255, 255, 0.16); -fx-background-radius: 5em; -fx-font-size: 1.7em; -fx-min-width: 1.9em; -fx-min-height: 1.9em; -fx-max-height: 1.9em; -fx-padding: 0 0 0.15em 0; }
+.story-arrow:hover, .story-arrow:focused { -fx-background-color: rgba(255, 255, 255, 0.32); }
+.story-reply { -fx-background-color: rgba(18, 12, 9, 0.55); -fx-text-fill: #FFFFFF; -fx-prompt-text-fill: rgba(255, 255, 255, 0.75); -fx-border-color: rgba(255, 255, 255, 0.6); }
+.story-bottom .secondary { -fx-text-fill: #FFFFFF; -fx-border-color: rgba(255, 255, 255, 0.6); }
+
+/* State of a game on its photo */
+.game-shade { -fx-background-color: linear-gradient(to top, rgba(18, 12, 9, 0.85), rgba(18, 12, 9, 0.35) 55%, transparent); -fx-background-radius: 8; }
+.game-status { -fx-text-fill: #FFFFFF; -fx-padding: 0.5em 0.7em; }

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<StackPane fx:id="root" prefHeight="540" prefWidth="960" styleClass="canvas" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.MainController">
+    <BorderPane>
+        <top>
+            <VBox styleClass="hb-header-wrap">
+                <!-- Top Utility Bar -->
+                <HBox alignment="CENTER_RIGHT" spacing="12" styleClass="hb-utility-bar">
+                    <Button fx:id="supportButton" minWidth="-Infinity" onAction="#openSupport" styleClass="hb-util-btn" text="%support.button"/>
+                    <Button fx:id="undoButton" minWidth="-Infinity" onAction="#openUndoCenter" styleClass="hb-util-btn" text="%nav.undo"/>
+                    <Button minWidth="-Infinity" onAction="#toggleLanguage" styleClass="hb-util-btn" text="%lang.other"/>
+                    <Button minWidth="-Infinity" accessibleText="%nav.dark" onAction="#toggleTheme" styleClass="hb-util-btn">
+                        <graphic><SVGPath content="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z" styleClass="icon"/></graphic>
+                        <tooltip><Tooltip text="%nav.dark"/></tooltip>
+                    </Button>
+                </HBox>
+
+                <!-- Main Marketplace Header: Brand + Wide Search + Account + Cart -->
+                <HBox fx:id="header" alignment="CENTER_LEFT" spacing="16" styleClass="hb-main-header">
+                    <Label onMouseClicked="#goHome" styleClass="wordmark, hb-brand, clickable" minWidth="-Infinity" text="HepsiTrend"/>
+                    <TextField fx:id="searchField" maxWidth="Infinity" promptText="%search.placeholder" styleClass="hb-search" HBox.hgrow="ALWAYS"/>
+                    <Region fx:id="gap" HBox.hgrow="ALWAYS"/>
+                    <MenuButton fx:id="userMenu" minWidth="-Infinity" styleClass="hb-account-btn, user-menu">
+                        <items>
+                            <MenuItem fx:id="walletItem" onAction="#openPage" userData="Wallet"/>
+                            <MenuItem fx:id="statsItem" onAction="#openPage" text="%nav.stats" userData="Stats"/>
+                            <MenuItem onAction="#openPage" text="%nav.account" userData="Account"/>
+                            <MenuItem onAction="#openPage" text="%about.title" userData="About"/>
+                            <SeparatorMenuItem/>
+                            <MenuItem onAction="#logout" text="%nav.logout"/>
+                        </items>
+                    </MenuButton>
+                    <Button fx:id="signInButton" minWidth="-Infinity" onAction="#logout" styleClass="secondary" text="%auth.login"/>
+                    <Button fx:id="cartButton" minWidth="-Infinity" accessibleText="%nav.cart" onAction="#openPage" styleClass="hb-cart-btn" userData="Cart">
+                        <graphic><SVGPath content="M6 8h12l1 12H5zM9 10V7a3 3 0 0 1 6 0v3" styleClass="icon-on-brand"/></graphic>
+                        <tooltip><Tooltip text="%nav.cart"/></tooltip>
+                    </Button>
+                </HBox>
+
+                <!-- Subtle Multi-Tone Accent Stripe Using Our Palette -->
+                <HBox prefHeight="3" minHeight="3" maxHeight="3">
+                    <Region styleClass="hb-stripe-1" HBox.hgrow="ALWAYS"/>
+                    <Region styleClass="hb-stripe-2" HBox.hgrow="ALWAYS"/>
+                    <Region styleClass="hb-stripe-3" HBox.hgrow="ALWAYS"/>
+                    <Region styleClass="hb-stripe-4" HBox.hgrow="ALWAYS"/>
+                    <Region styleClass="hb-stripe-5" HBox.hgrow="ALWAYS"/>
+                </HBox>
+
+                <!-- Secondary Navigation Strip -->
+                <HBox fx:id="nav" alignment="CENTER" spacing="6" styleClass="hb-nav-strip">
+                    <Button onAction="#openPage" styleClass="hb-nav-item" text="%nav.shop" userData="Shop"/>
+                    <Button onAction="#openPage" styleClass="hb-nav-item" text="%nav.deliveries" userData="Deliveries"/>
+                    <Button onAction="#openPage" styleClass="hb-nav-item" text="%nav.orders" userData="Orders"/>
+                    <Button onAction="#openPage" styleClass="hb-nav-item" text="%nav.messages" userData="Messages"/>
+                    <Button onAction="#openPage" styleClass="hb-nav-item" text="%nav.games" userData="Games"/>
+                    <Button onAction="#openPage" styleClass="hb-nav-item" text="%nav.seller" userData="Seller"/>
+                    <Button onAction="#openPage" styleClass="hb-nav-item" text="%nav.admin" userData="Admin"/>
+                </HBox>
+            </VBox>
+        </top>
+        <center>
+            <StackPane fx:id="content"/>
+        </center>
+    </BorderPane>
+</StackPane>
