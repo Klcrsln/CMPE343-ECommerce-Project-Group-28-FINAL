@@ -305,4 +305,305 @@ public class OrderDAO {
             return s.executeUpdate() == 1;
         }
     }
+
+    /**
+     * Lists active (non-cancelled) orders assigned to a specific Carrier.
+     */
+    public List<Order> listCarrierOrders(int carrierId) throws SQLException {
+        return loadOrdersWithItems(ORDERS_SELECT
+                + "WHERE o.carrier_id = ? AND o.cancelled_at IS NULL ORDER BY o.status ASC, o.order_id DESC", carrierId);
+    }
+
+    /**
+     * Gives a waiting order to the first carrier who accepts it; the {@code WHERE} clause makes this atomic.
+     *
+     * @param carrierId signed-in carrier
+     * @param orderId   waiting order
+     * @return {@code false} if another carrier was faster or the order was cancelled
+     * @throws SQLException if the update fails
+     */
+    public boolean acceptOrderFromPool(int carrierId, int orderId) throws SQLException {
+        String sql = "UPDATE orders SET carrier_id = ? "
+                + "WHERE order_id = ? AND carrier_id IS NULL AND cancelled_at IS NULL AND status = 'PENDING'";
+        return Transaction.get(c -> {
+            new UserDAO().lockActive(c, carrierId);
+            try (PreparedStatement s = c.prepareStatement(sql)) {
+                s.setInt(1, carrierId);
+                s.setInt(2, orderId);
+                return s.executeUpdate() == 1;
+            }
+        });
+    }
+
+    /**
+     * Returns an accepted order to the shared pool (Carrier Undo). Works only before the first status update.
+     *
+     * @param carrierId signed-in carrier
+     * @param orderId   accepted order
+     * @return {@code true} if the order is in the pool again
+     * @throws SQLException if the update fails
+     */
+    public boolean releaseOrderToPool(int carrierId, int orderId) throws SQLException {
+        new UserDAO().requireActive(carrierId);
+        String sql = "UPDATE orders SET carrier_id = NULL WHERE order_id = ? AND carrier_id = ? AND status = 'PENDING' "
+                + "AND cancelled_at IS NULL";
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement s = c.prepareStatement(sql)) {
+            s.setInt(1, orderId);
+            s.setInt(2, carrierId);
+            return s.executeUpdate() == 1;
+        }
+    }
+
+    /**
+     * Moves an assigned order from one delivery status to another.
+     * Reaching {@code DELIVERED} credits each seller's wallet; undoing {@code DELIVERED} reverses that payout.
+     */
+    public boolean updateCarrierOrderStatus(int carrierId, int orderId, OrderStatus from, OrderStatus to, String note)
+            throws SQLException {
+        String sql = "UPDATE orders SET status = ?, delivery_note = ? WHERE order_id = ? AND carrier_id = ? AND status = ? AND cancelled_at IS NULL";
+        return Transaction.get(c -> {
+            new UserDAO().lockActive(c, carrierId);
+            try (PreparedStatement s = c.prepareStatement(sql)) {
+                s.setString(1, to.name());
+                s.setString(2, cleanNote(note));
+                s.setInt(3, orderId);
+                s.setInt(4, carrierId);
+                s.setString(5, from.name());
+                if (s.executeUpdate() != 1) return false;
+            }
+            if (to == OrderStatus.DELIVERED && from != OrderStatus.DELIVERED) {
+                settleSellerPayouts(c, orderId, true);
+            } else if (from == OrderStatus.DELIVERED && to != OrderStatus.DELIVERED) {
+                settleSellerPayouts(c, orderId, false);
+            }
+            return true;
+        });
+    }
+
+    /**
+     * Credits or takes back the share of each seller when an order is delivered, undone or returned.
+     * Discounts are shared in proportion, so the sellers never receive more than the customer has paid.
+     * A seller who has already spent the money of a returned order gets a negative balance.
+     */
+    private void settleSellerPayouts(Connection c, int orderId, boolean credit) throws SQLException {
+        String sumSql = "SELECT p.seller_id, "
+                + "ROUND(SUM(oi.line_total) * (o.grand_total - o.shipping_fee) / (o.subtotal + o.vat_total), 2) AS payout "
+                + "FROM order_items oi JOIN orders o ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id "
+                + "WHERE oi.order_id = ? GROUP BY p.seller_id, o.order_id ORDER BY p.seller_id";
+        WalletCardDAO walletDAO = new WalletCardDAO();
+        try (PreparedStatement s = c.prepareStatement(sumSql)) {
+            s.setInt(1, orderId);
+            try (ResultSet rs = s.executeQuery()) {
+                while (rs.next()) {
+                    int sellerId = rs.getInt("seller_id");
+                    BigDecimal payout = rs.getBigDecimal("payout");
+                    if (payout == null || payout.signum() <= 0) continue;
+                    if (credit) {
+                        try (PreparedStatement u = c.prepareStatement(
+                                "UPDATE users SET wallet_balance = wallet_balance + ? WHERE user_id = ?")) {
+                            u.setBigDecimal(1, payout);
+                            u.setInt(2, sellerId);
+                            u.executeUpdate();
+                        }
+                        walletDAO.insertWalletTx(c, sellerId, "TOPUP", payout, I18n.t("tx.payout", orderId));
+                    } else {
+                        try (PreparedStatement u = c.prepareStatement(
+                                "UPDATE users SET wallet_balance = wallet_balance - ? WHERE user_id = ?")) {
+                            u.setBigDecimal(1, payout);
+                            u.setInt(2, sellerId);
+                            u.executeUpdate();
+                        }
+                        walletDAO.insertWalletTx(c, sellerId, "PAYMENT", payout, I18n.t("tx.payout.undo", orderId));
+                    }
+                }
+            }
+        }
+    }
+
+    /** Cancels an undelivered order returned by the carrier so the buyer can be refunded. */
+    public boolean returnUndeliveredOrder(Connection conn, int carrierId, int orderId) throws SQLException {
+        try (PreparedStatement s = conn.prepareStatement(
+                "UPDATE orders SET cancelled_at = NOW() WHERE order_id = ? AND carrier_id = ? "
+                        + "AND status = 'UNDELIVERED' AND cancelled_at IS NULL")) {
+            s.setInt(1, orderId);
+            s.setInt(2, carrierId);
+            return s.executeUpdate() == 1;
+        }
+    }
+
+    /** Undoes a carrier's return of an undelivered order. */
+    public boolean restoreUndeliveredReturn(Connection conn, int carrierId, int orderId) throws SQLException {
+        try (PreparedStatement s = conn.prepareStatement(
+                "UPDATE orders SET cancelled_at = NULL WHERE order_id = ? AND carrier_id = ? "
+                        + "AND status = 'UNDELIVERED' AND cancelled_at IS NOT NULL")) {
+            s.setInt(1, orderId);
+            s.setInt(2, carrierId);
+            return s.executeUpdate() == 1;
+        }
+    }
+
+    private List<Order> loadOrdersWithItems(String sql, Integer param) throws SQLException {
+        Map<Integer, Order> map = new LinkedHashMap<>();
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement s = c.prepareStatement(sql)) {
+            if (param != null) s.setInt(1, param);
+            try (ResultSet rs = s.executeQuery()) {
+                while (rs.next()) {
+                    Order o = new Order();
+                    o.setOrderId(rs.getInt("order_id"));
+                    o.setUserId(rs.getInt("user_id"));
+                    o.setBuyerName(rs.getString("buyer_name"));
+                    int cid = rs.getInt("carrier_id");
+                    if (!rs.wasNull()) o.setCarrierId(cid);
+                    o.setCarrierName(rs.getString("carrier_name"));
+                    o.setSubtotalAmount(rs.getBigDecimal("subtotal"));
+                    o.setVatAmount(rs.getBigDecimal("vat_total"));
+                    o.setShippingFee(rs.getBigDecimal("shipping_fee"));
+                    o.setCouponDiscount(rs.getBigDecimal("coupon_discount"));
+                    o.setCampaignDiscount(rs.getBigDecimal("campaign_discount"));
+                    o.setLoyaltyDiscount(rs.getBigDecimal("loyalty_discount"));
+                    o.setTotalAmount(rs.getBigDecimal("grand_total"));
+                    o.setDeliveryAddress(rs.getString("delivery_address"));
+                    o.setDeliveryNote(rs.getString("delivery_note"));
+                    o.setPaymentMethod(rs.getString("payment_method"));
+                    o.setUserCouponId((Integer) rs.getObject("user_coupon_id"));
+                    o.setCardId((Integer) rs.getObject("card_id"));
+                    if (rs.getTimestamp("cancelled_at") != null) {
+                        o.setCancelledAt(rs.getTimestamp("cancelled_at").toLocalDateTime());
+                    }
+                    o.setStatus(OrderStatus.valueOf(rs.getString("status")));
+                    o.setInvoiceNumber(rs.getString("invoice_number"));
+                    o.setInvoiceClob(rs.getString("invoice_clob"));
+                    if (rs.getTimestamp("created_at") != null) {
+                        o.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+                    }
+                    map.put(o.getOrderId(), o);
+                }
+            }
+            if (!map.isEmpty()) {
+                String itemSql = "SELECT oi.*, u.user_id AS seller_id, CONCAT(u.name, ' ', u.surname) AS seller_name, "
+                        + "IF(p.name = oi.product_name, p.name_en, '') AS name_en FROM order_items oi "
+                        + "JOIN products p ON p.product_id = oi.product_id JOIN users u ON u.user_id = p.seller_id "
+                        + "WHERE oi.order_id = ? ORDER BY oi.order_item_id ASC";
+                try (PreparedStatement is = c.prepareStatement(itemSql)) {
+                    for (Order o : map.values()) {
+                        is.setInt(1, o.getOrderId());
+                        try (ResultSet irs = is.executeQuery()) {
+                            while (irs.next()) {
+                                OrderItem oi = new OrderItem();
+                                oi.setOrderItemId(irs.getInt("order_item_id"));
+                                oi.setOrderId(o.getOrderId());
+                                oi.setProductId(irs.getInt("product_id"));
+                                oi.setProductNameSnapshot(irs.getString("product_name"));
+                                oi.setProductNameEn(irs.getString("name_en"));
+                                oi.setSelectedSize(irs.getString("selected_size"));
+                                oi.setSellerId(irs.getInt("seller_id"));
+                                oi.setSellerName(irs.getString("seller_name"));
+                                oi.setQuantity(irs.getInt("quantity"));
+                                oi.setUnitPriceSnapshot(irs.getBigDecimal("unit_price"));
+                                oi.setVatRateSnapshot(irs.getBigDecimal("vat_rate"));
+                                oi.setLineTotal(irs.getBigDecimal("line_total"));
+                                o.getItems().add(oi);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return new ArrayList<>(map.values());
+    }
+
+    /** Deletes an order that no carrier has taken yet; its items and invoice are deleted with it. */
+    public boolean deleteWaitingOrder(Connection conn, int orderId, int userId) throws SQLException {
+        try (PreparedStatement s = conn.prepareStatement("DELETE FROM orders WHERE order_id = ? AND user_id = ? AND status = 'PENDING' AND carrier_id IS NULL AND cancelled_at IS NULL")) {
+            s.setInt(1, orderId);
+            s.setInt(2, userId);
+            return s.executeUpdate() == 1;
+        }
+    }
+
+    /** Marks an order as cancelled if it has not shipped yet; the order stays in the history. */
+    public boolean cancelOrder(Connection conn, int orderId, int userId) throws SQLException {
+        try (PreparedStatement s = conn.prepareStatement(
+                "UPDATE orders SET cancelled_at = NOW() WHERE order_id = ? AND user_id = ? "
+                        + "AND carrier_id IS NULL AND cancelled_at IS NULL AND status IN ('PENDING', 'PREPARING')")) {
+            s.setInt(1, orderId);
+            s.setInt(2, userId);
+            return s.executeUpdate() == 1;
+        }
+    }
+
+    /** Makes a cancelled order active again (undo). */
+    public boolean restoreOrder(Connection conn, int orderId, int userId) throws SQLException {
+        try (PreparedStatement s = conn.prepareStatement("UPDATE orders SET cancelled_at = NULL WHERE order_id = ? AND user_id = ? "
+                + "AND cancelled_at IS NOT NULL AND carrier_id IS NULL AND status IN ('PENDING', 'PREPARING')")) {
+            s.setInt(1, orderId);
+            s.setInt(2, userId);
+            return s.executeUpdate() == 1;
+        }
+    }
+
+    /** @return current delivery address; the order cannot change until the transaction ends */
+    public String lockAddress(Connection conn, int orderId) throws SQLException {
+        try (PreparedStatement s = conn.prepareStatement("SELECT delivery_address FROM orders WHERE order_id = ? FOR UPDATE")) {
+            s.setInt(1, orderId);
+            try (ResultSet rs = s.executeQuery()) {
+                return rs.next() ? rs.getString(1) : null;
+            }
+        }
+    }
+
+    /**
+     * Changes the delivery address if unshipped or undelivered.
+     *
+     * @param note delivery note of an undelivered order: null clears the outdated one, undo brings the old one back
+     */
+    public boolean updateAddress(Connection conn, int orderId, int userId, String address, String note) throws SQLException {
+        try (PreparedStatement s = conn.prepareStatement(
+                "UPDATE orders SET delivery_address = ?, "
+                        + "delivery_note = CASE WHEN status = 'UNDELIVERED' THEN ? ELSE delivery_note END "
+                        + "WHERE order_id = ? AND user_id = ? "
+                        + "AND cancelled_at IS NULL AND (carrier_id IS NULL OR status = 'UNDELIVERED')")) {
+            s.setString(1, address);
+            s.setString(2, note);
+            s.setInt(3, orderId);
+            s.setInt(4, userId);
+            return s.executeUpdate() == 1;
+        }
+    }
+
+    /** Writes the new delivery address into the stored invoice text (CLOB) as well. */
+    public void updateInvoiceAddress(Connection conn, int orderId, String oldAddress, String newAddress) throws SQLException {
+        try (PreparedStatement s = conn.prepareStatement("UPDATE invoices SET invoice_clob = REPLACE(invoice_clob, ?, ?) WHERE order_id = ?")) {
+            // The title keeps a customer name that equals the address as it is.
+            s.setString(1, PdfInvoiceGenerator.ADDRESS_TITLE + oldAddress);
+            s.setString(2, PdfInvoiceGenerator.ADDRESS_TITLE + newAddress);
+            s.setInt(3, orderId);
+            s.executeUpdate();
+        }
+    }
+
+    /** Puts the products of a cancelled order back into stock, clothing into its size. */
+    public void incrementStock(Connection conn, int productId, String size, int quantity) throws SQLException {
+        try (PreparedStatement s = conn.prepareStatement("UPDATE products SET stock = stock + ? WHERE product_id = ?")) {
+            s.setInt(1, quantity);
+            s.setInt(2, productId);
+            s.executeUpdate();
+        }
+        try (PreparedStatement s = conn.prepareStatement("UPDATE product_sizes SET stock = stock + ? WHERE product_id = ? AND size = ?")) {
+            s.setInt(1, quantity);
+            s.setInt(2, productId);
+            s.setString(3, size);
+            s.executeUpdate();
+        }
+    }
+
+
+    /** @return trimmed note cut to the column size, or {@code null} if it is empty */
+    private static String cleanNote(String note) {
+        if (note == null || note.isBlank()) return null;
+        String text = note.trim();
+        return text.length() > 300 ? text.substring(0, 300) : text;
+    }
 }
