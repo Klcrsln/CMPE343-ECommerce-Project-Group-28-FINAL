@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- End of the shop pages: contact on the left, links to the information pages on the right -->
+<VBox spacing="30" styleClass="footer" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.FooterController">
+    <HBox spacing="56">
+        <VBox prefWidth="300" spacing="12">
+            <Label styleClass="footer-brand" text="HepsiTrend"/>
+            <Label styleClass="muted" text="%footer.slogan" wrapText="true"/>
+            <Label styleClass="strong" text="%footer.contact"/>
+            <Hyperlink fx:id="supportLink" onAction="#openSupport" styleClass="footer-contact" text="%footer.support"/>
+            <Hyperlink fx:id="messagesLink" onAction="#openMessages" styleClass="footer-contact" text="%footer.messages"/>
+        </VBox>
+        <Region minWidth="0" HBox.hgrow="ALWAYS"/>
+        <VBox minWidth="-Infinity" spacing="13">
+            <Label styleClass="footer-title" text="%about.corporate"/>
+            <Hyperlink onAction="#openAbout" text="%about.title" userData="about"/>
+            <Hyperlink onAction="#openAbout" text="%about.team" userData="team"/>
+            <Hyperlink onAction="#openInfo" text="%info.ai.title" userData="ai"/>
+            <Hyperlink onAction="#openInfo" text="%info.seller.title" userData="seller"/>
+            <Hyperlink onAction="#openAbout" text="%about.licences" userData="licences"/>
+        </VBox>
+        <VBox minWidth="-Infinity" spacing="13">
+            <Label styleClass="footer-title" text="%footer.help"/>
+            <Hyperlink onAction="#openInfo" text="%info.faq.title" userData="faq"/>
+            <Hyperlink onAction="#openInfo" text="%info.shipping.title" userData="shipping"/>
+            <Hyperlink onAction="#openInfo" text="%info.returns.title" userData="returns"/>
+            <Hyperlink onAction="#openInfo" text="%info.privacy.title" userData="privacy"/>
+            <Hyperlink onAction="#openInfo" text="%info.terms.title" userData="terms"/>
+        </VBox>
+    </HBox>
+    <Label styleClass="muted" text="%footer.rights"/>
+</VBox>
