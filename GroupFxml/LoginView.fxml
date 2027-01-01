@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import ui.Captcha?>
+
+<StackPane fx:id="root" prefHeight="540" prefWidth="960" styleClass="canvas" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.LoginController">
+    <ScrollPane fx:id="scroll" fitToWidth="true" hbarPolicy="NEVER">
+        <VBox>
+            <!-- First view: welcome -->
+            <VBox fx:id="welcome" minHeight="500">
+                <HBox alignment="CENTER_LEFT" spacing="8" styleClass="login-bar">
+                    <Label styleClass="wordmark" text="HepsiTrend"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button onAction="#toggleLanguage" styleClass="ghost" text="%lang.other"/>
+                    <Button accessibleText="%nav.dark" onAction="#toggleTheme" styleClass="ghost">
+                        <graphic><SVGPath content="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z" styleClass="icon"/></graphic>
+                    </Button>
+                </HBox>
+                <HBox fx:id="welcomeText" alignment="CENTER_LEFT" spacing="40" styleClass="welcome-text">
+                    <VBox spacing="8" HBox.hgrow="ALWAYS">
+                        <Label fx:id="welcomeTitle" styleClass="display" text="%welcome.title" wrapText="true"/>
+                        <Label text="%welcome.text" wrapText="true"/>
+                    </VBox>
+                    <HBox alignment="CENTER" minWidth="-Infinity" spacing="10">
+                        <Button fx:id="welcomeLogin" onAction="#showForm" styleClass="primary" text="%auth.login"/>
+                        <Button onAction="#enterAsGuest" styleClass="secondary" text="%auth.guest"/>
+                    </HBox>
+                </HBox>
+                <HBox fx:id="showcase" VBox.vgrow="ALWAYS"/>
+            </VBox>
+
+            <!-- Second view: sign in / sign up next to drifting product tiles -->
+            <HBox fx:id="account" minHeight="500">
+                <HBox fx:id="gallery" minWidth="0" prefWidth="400" spacing="14" styleClass="gallery" HBox.hgrow="ALWAYS"/>
+                <BorderPane minWidth="520" prefWidth="560" HBox.hgrow="ALWAYS">
+                    <top>
+                        <HBox alignment="CENTER_RIGHT" styleClass="login-bar">
+                            <Button onAction="#showWelcome" styleClass="ghost" text="%welcome.up"/>
+                        </HBox>
+                    </top>
+            <center>
+                <VBox fx:id="form" alignment="CENTER_LEFT" maxWidth="380" spacing="10">
+                    <Label fx:id="titleLabel" styleClass="h1"/>
+                    <HBox fx:id="nameRow" spacing="10">
+                        <TextField fx:id="nameField" promptText="%auth.firstname" HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="surnameField" promptText="%auth.lastname" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <TextField fx:id="emailField" promptText="%auth.email"/>
+                    <TextField fx:id="usernameField" onAction="#submit" promptText="%auth.username"/>
+                    <PasswordField fx:id="passwordField" onAction="#submit" promptText="%auth.password"/>
+
+                    <!-- "I am not a robot": one of several small games -->
+                    <Captcha fx:id="captcha"/>
+
+                    <Label fx:id="errorLabel" styleClass="error" wrapText="true"/>
+                    <HBox spacing="10">
+                        <Button fx:id="submitButton" maxWidth="Infinity" onAction="#submit" styleClass="primary" HBox.hgrow="ALWAYS"/>
+                        <Button onAction="#enterAsGuest" styleClass="secondary" text="%auth.guest"/>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Hyperlink fx:id="modeLink" onAction="#toggleMode"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Hyperlink fx:id="forgotLink" onAction="#forgotPassword" text="%auth.forgot"/>
+                    </HBox>
+                    <HBox fx:id="demoRow" alignment="CENTER_LEFT" spacing="6">
+                        <Label styleClass="muted" text="%auth.demo"/>
+                        <Hyperlink onAction="#fillDemo" text="cust"/>
+                        <Hyperlink onAction="#fillDemo" text="sell"/>
+                        <Hyperlink onAction="#fillDemo" text="carrier"/>
+                        <Hyperlink onAction="#fillDemo" text="admin"/>
+                    </HBox>
+                </VBox>
+            </center>
+        </BorderPane>
+            </HBox>
+        </VBox>
+    </ScrollPane>
+</StackPane>
