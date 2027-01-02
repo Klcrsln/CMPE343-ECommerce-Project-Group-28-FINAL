@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<StackPane styleClass="page" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.GamesController">
+    <TabPane tabClosingPolicy="UNAVAILABLE">
+        <Tab text="%games.quoridor"><fx:include source="QuoridorView.fxml" charset="UTF-8"/></Tab>
+        <Tab text="%games.backgammon"><fx:include source="BackgammonView.fxml" charset="UTF-8"/></Tab>
+        <Tab text="%giftrain.name"><fx:include source="GiftRainView.fxml" charset="UTF-8"/></Tab>
+        <Tab text="%path.tab"><fx:include fx:id="path" source="RewardPathView.fxml" charset="UTF-8"/></Tab>
+        <Tab text="%games.rewards"><fx:include fx:id="rewards" source="RewardsView.fxml" charset="UTF-8"/></Tab>
+    </TabPane>
+    <!-- The points share the line of the tabs, which leaves more room for the boards. -->
+    <Label fx:id="pointsLabel" styleClass="h2" StackPane.alignment="TOP_RIGHT"/>
+</StackPane>

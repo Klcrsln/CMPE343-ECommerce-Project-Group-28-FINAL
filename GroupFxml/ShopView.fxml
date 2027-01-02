@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fx:id="scroll" fitToWidth="true" hbarPolicy="NEVER" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.ShopController">
+    <fx:define><ToggleGroup fx:id="categories"/></fx:define>
+    <VBox fx:id="page" styleClass="page, hb-shop-page">
+        <!-- New Year gift set, only in the season -->
+        <StackPane fx:id="festive" managed="false" visible="false"/>
+
+        <!-- Row 1: Quick Spotlight Shortcut Tiles (Hepsiburada-style visual strip) -->
+        <HBox fx:id="spotlightRow" alignment="CENTER" spacing="12" styleClass="hb-spotlight-row"/>
+
+        <!-- Row 2: 2-Column Split Hero (Left: Rotating Campaign Slider 65% + Right: Deal of the Day 35%) -->
+        <HBox fx:id="heroRow" spacing="16" styleClass="hb-hero-row">
+            <StackPane fx:id="hero" styleClass="hero" minHeight="-Infinity" prefWidth="100" HBox.hgrow="ALWAYS"/>
+            <VBox fx:id="dealCard" minWidth="270" prefWidth="310" maxWidth="340" spacing="10" styleClass="hb-deal-card"/>
+        </HBox>
+
+        <!-- Desk collection of HepsiTrend -->
+        <StackPane fx:id="collection" managed="false" visible="false"/>
+
+        <!-- Row 3: Recommended / Recently Viewed Strip -->
+        <VBox fx:id="recommended" spacing="12">
+            <Label fx:id="recommendedTitle" styleClass="h2"/>
+            <TilePane fx:id="recommendedGrid" hgap="16" vgap="20"/>
+        </VBox>
+
+        <!-- Second-hand products -->
+        <StackPane fx:id="secondHand" managed="false" visible="false"/>
+
+        <!-- Row 4: Category Chips + Sort + Main Product Grid -->
+        <VBox spacing="14">
+            <HBox fx:id="filterBar" alignment="CENTER_LEFT" spacing="8">
+                <ToggleButton onAction="#filter" styleClass="chip" text="%cat.ALL" toggleGroup="$categories" userData="ALL" selected="true"/>
+                <ToggleButton onAction="#filter" styleClass="chip" text="%cat.Clothing" toggleGroup="$categories" userData="Clothing"/>
+                <ToggleButton onAction="#filter" styleClass="chip" text="%cat.Electronics" toggleGroup="$categories" userData="Electronics"/>
+                <ToggleButton onAction="#filter" styleClass="chip" text="%cat.HomeandFurniture" toggleGroup="$categories" userData="Home and Furniture"/>
+                <ToggleButton onAction="#filter" styleClass="chip" text="%cat.StationeryandOffice" toggleGroup="$categories" userData="Stationery and Office"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="countLabel" styleClass="muted"/>
+                <ComboBox fx:id="sortBox" onAction="#sort"/>
+            </HBox>
+            <!-- Filters on the left, products on the right -->
+            <HBox fx:id="results" alignment="TOP_LEFT" spacing="16">
+                <VBox HBox.hgrow="ALWAYS">
+                    <VBox fx:id="emptyBox" alignment="CENTER" spacing="16" styleClass="empty">
+                        <Label fx:id="emptyLabel" textAlignment="CENTER" wrapText="true"/>
+                    </VBox>
+                    <TilePane fx:id="grid" hgap="16" vgap="20"/>
+                </VBox>
+            </HBox>
+        </VBox>
+
+        <!-- Row 5: Bottom 3-Column Promo Banner Strip -->
+        <HBox fx:id="promoRow" spacing="16" styleClass="hb-promo-row"/>
+
+        <HBox alignment="CENTER_RIGHT">
+            <Hyperlink onAction="#backToTop" text="%shop.top"/>
+        </HBox>
+        <fx:include source="FooterView.fxml"/>
+    </VBox>
+</ScrollPane>

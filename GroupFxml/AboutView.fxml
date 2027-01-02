@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fx:id="scroll" fitToWidth="true" hbarPolicy="NEVER" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.AboutController">
+    <VBox spacing="34" styleClass="page">
+        <HBox fx:id="hero" styleClass="about-hero">
+            <VBox spacing="12" styleClass="about-hero-text" HBox.hgrow="ALWAYS">
+                <Label styleClass="about-kicker" text="%about.corporate"/>
+                <Label styleClass="display" text="%about.headline" wrapText="true"/>
+                <Label maxWidth="640" styleClass="about-text" text="%about.intro" wrapText="true"/>
+                <Button onAction="#openShop" styleClass="primary" text="%about.shop"/>
+            </VBox>
+        </HBox>
+
+        <HBox spacing="16">
+            <VBox prefWidth="100" spacing="6" styleClass="about-card" HBox.hgrow="ALWAYS">
+                <Label styleClass="h2" text="%about.value1"/>
+                <Label styleClass="muted" text="%about.value1.text" wrapText="true"/>
+            </VBox>
+            <VBox prefWidth="100" spacing="6" styleClass="about-card" HBox.hgrow="ALWAYS">
+                <Label styleClass="h2" text="%about.value2"/>
+                <Label styleClass="muted" text="%about.value2.text" wrapText="true"/>
+            </VBox>
+            <VBox prefWidth="100" spacing="6" styleClass="about-card" HBox.hgrow="ALWAYS">
+                <Label styleClass="h2" text="%about.value3"/>
+                <Label styleClass="muted" text="%about.value3.text" wrapText="true"/>
+            </VBox>
+        </HBox>
+
+        <VBox fx:id="teamBox" spacing="14">
+            <Label styleClass="h1" text="%about.team"/>
+            <Label styleClass="muted" text="%about.team.text" wrapText="true"/>
+            <HBox fx:id="teamRow" spacing="16"/>
+        </VBox>
+
+        <VBox fx:id="licenceBox" spacing="14">
+            <Label styleClass="h1" text="%about.licences"/>
+            <Label styleClass="muted" text="%about.licences.text" wrapText="true"/>
+            <VBox fx:id="licenceTable"/>
+        </VBox>
+
+        <fx:include source="FooterView.fxml"/>
+    </VBox>
+</ScrollPane>
