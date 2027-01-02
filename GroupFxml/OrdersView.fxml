@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fx:id="scroll" fitToWidth="true" hbarPolicy="NEVER" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.OrdersController">
+    <VBox styleClass="page">
+        <Label styleClass="h1" text="%nav.orders"/>
+        <VBox fx:id="list"/>
+    </VBox>
+</ScrollPane>
