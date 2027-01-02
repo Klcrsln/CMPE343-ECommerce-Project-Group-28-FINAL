@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox styleClass="inbox" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.MessagesController">
+    <!-- Stories and people on the left -->
+    <VBox maxWidth="330" minWidth="330" prefWidth="330" spacing="14" styleClass="inbox-list">
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <StackPane fx:id="ownAvatar"/>
+            <Label fx:id="ownName" maxWidth="Infinity" styleClass="h2" HBox.hgrow="ALWAYS"/>
+        </HBox>
+        <TextField fx:id="searchField" promptText="%messages.search"/>
+        <ScrollPane fitToHeight="true" hbarPolicy="NEVER" pannable="true" minHeight="96" prefHeight="96" vbarPolicy="NEVER">
+            <HBox fx:id="storyRow" spacing="8"/>
+        </ScrollPane>
+        <Label styleClass="strong" text="%nav.messages"/>
+        <ListView fx:id="contacts" VBox.vgrow="ALWAYS"/>
+    </VBox>
+    <!-- Open conversation on the right -->
+    <StackPane HBox.hgrow="ALWAYS">
+        <VBox fx:id="emptyBox" alignment="CENTER" spacing="10">
+            <Label styleClass="h2" text="%messages.yours"/>
+            <Label styleClass="muted" text="%messages.none" textAlignment="CENTER" wrapText="true"/>
+        </VBox>
+        <VBox fx:id="chatBox">
+            <HBox fx:id="chatHeader" alignment="CENTER_LEFT" spacing="12" styleClass="inbox-header">
+                <StackPane fx:id="contactAvatar"/>
+                <Label fx:id="contactLabel" maxWidth="Infinity" minWidth="0" styleClass="h2" HBox.hgrow="ALWAYS"/>
+                <Hyperlink fx:id="profileLink" minWidth="-Infinity" onAction="#openProfile" text="%messages.profile"/>
+                <Button minWidth="-Infinity" onAction="#deleteChat" styleClass="ghost" text="%messages.delete"/>
+            </HBox>
+            <ScrollPane fx:id="chatScroll" fitToWidth="true" VBox.vgrow="ALWAYS">
+                <VBox fx:id="chat" spacing="8" styleClass="inbox-chat"/>
+            </ScrollPane>
+            <HBox spacing="10" styleClass="inbox-write">
+                <TextField fx:id="messageField" onAction="#send" promptText="%messages.prompt" HBox.hgrow="ALWAYS"/>
+                <Button minWidth="-Infinity" onAction="#send" styleClass="primary" text="%btn.send"/>
+            </HBox>
+        </VBox>
+    </StackPane>
+</HBox>
