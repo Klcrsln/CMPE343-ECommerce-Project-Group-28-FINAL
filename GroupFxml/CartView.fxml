@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.CartController">
+    <VBox styleClass="page">
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <fx:define><ToggleGroup fx:id="view"/></fx:define>
+            <ToggleButton fx:id="cartTab" onAction="#showView" selected="true" styleClass="chip" toggleGroup="$view"/>
+            <ToggleButton fx:id="favoritesTab" onAction="#showView" styleClass="chip" toggleGroup="$view"/>
+        </HBox>
+        <VBox fx:id="emptyBox" alignment="CENTER" spacing="16" styleClass="empty">
+            <Label text="%cart.empty"/>
+            <Button onAction="#goShopping" styleClass="primary" text="%cart.shop"/>
+        </VBox>
+        <VBox fx:id="noFavorites" alignment="CENTER" spacing="16" styleClass="empty">
+            <Label text="%shop.favorites.empty" textAlignment="CENTER" wrapText="true"/>
+        </VBox>
+        <TilePane fx:id="favorites" hgap="16" vgap="20"/>
+        <HBox fx:id="body" spacing="40">
+            <VBox fx:id="items" HBox.hgrow="ALWAYS"/>
+            <VBox minWidth="330" prefWidth="350" spacing="12" styleClass="panel">
+                <VBox fx:id="summary" spacing="6"/>
+                <ComboBox fx:id="couponBox" maxWidth="Infinity" onAction="#showSummary"/>
+                <Label styleClass="field-label" text="%cart.payment"/>
+                <fx:define><ToggleGroup fx:id="payment"/></fx:define>
+                <RadioButton fx:id="walletOption" selected="true" toggleGroup="$payment"/>
+                <RadioButton fx:id="cardOption" text="%cart.card" toggleGroup="$payment"/>
+                <ComboBox fx:id="cardBox" maxWidth="Infinity" onAction="#showCardForm"/>
+                <VBox fx:id="newCard" spacing="10">
+                    <TextField fx:id="holderField" promptText="%wallet.holder"/>
+                    <TextField fx:id="numberField" promptText="%wallet.number"/>
+                    <HBox spacing="10">
+                        <TextField fx:id="expiryField" promptText="%wallet.expiry"/>
+                        <PasswordField fx:id="cvvField" promptText="CVV"/>
+                    </HBox>
+                    <CheckBox fx:id="saveCard" text="%cart.savecard" wrapText="true"/>
+                    <Hyperlink onAction="#fillSample" text="%wallet.sample"/>
+                </VBox>
+                <Label styleClass="field-label" text="%cart.address"/>
+                <ComboBox fx:id="addressBookBox" maxWidth="Infinity" onAction="#pickSavedAddress"/>
+                <TextArea fx:id="addressArea" prefRowCount="2" promptText="%cart.address.prompt" wrapText="true"/>
+                <Button maxWidth="Infinity" onAction="#pay" styleClass="primary" text="%cart.pay"/>
+            </VBox>
+        </HBox>
+    </VBox>
+</ScrollPane>
