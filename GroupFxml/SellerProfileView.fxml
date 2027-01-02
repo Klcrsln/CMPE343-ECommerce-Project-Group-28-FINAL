@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fx:id="scroll" fitToWidth="true" hbarPolicy="NEVER" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.SellerProfileController">
+    <VBox styleClass="page">
+        <HBox alignment="CENTER_LEFT" styleClass="pdp-breadcrumb">
+            <Hyperlink onAction="#back" text="%profile.back"/>
+        </HBox>
+
+        <!-- Who the seller is -->
+        <HBox alignment="CENTER_LEFT" spacing="20" styleClass="panel">
+            <StackPane fx:id="avatar" styleClass="story-ring" maxHeight="-Infinity"/>
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <Label fx:id="nameLabel" styleClass="h1"/>
+                <Label fx:id="sinceLabel" styleClass="muted"/>
+                <HBox alignment="CENTER_LEFT" spacing="14">
+                    <Button fx:id="followButton" minWidth="-Infinity" onAction="#follow"/>
+                    <Hyperlink fx:id="messageLink" onAction="#ask" text="%detail.message"/>
+                    <Hyperlink fx:id="reportLink" onAction="#report" text="%detail.report"/>
+                </HBox>
+            </VBox>
+            <HBox fx:id="facts" alignment="CENTER_RIGHT" spacing="28"/>
+        </HBox>
+
+        <VBox fx:id="highlightBox" spacing="10">
+            <Label styleClass="strong" text="%profile.highlights"/>
+            <HBox fx:id="highlights" spacing="18"/>
+        </VBox>
+
+        <TabPane styleClass="pdp-tabs" tabClosingPolicy="UNAVAILABLE">
+            <Tab fx:id="productsTab">
+                <VBox spacing="16">
+                    <padding><Insets top="14"/></padding>
+                    <HBox alignment="CENTER_RIGHT"><ComboBox fx:id="productSort" onAction="#sortProducts"/></HBox>
+                    <Label fx:id="noProducts" styleClass="muted" text="%profile.noproducts"/>
+                    <TilePane fx:id="products" hgap="16" vgap="20"/>
+                </VBox>
+            </Tab>
+            <Tab fx:id="reviewsTab">
+                <HBox spacing="36">
+                    <padding><Insets top="14"/></padding>
+                    <VBox fx:id="scores" minWidth="220" spacing="8"/>
+                    <VBox spacing="10" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_RIGHT"><ComboBox fx:id="reviewSort" onAction="#sortReviews"/></HBox>
+                        <VBox fx:id="reviews"/>
+                    </VBox>
+                </HBox>
+            </Tab>
+        </TabPane>
+    </VBox>
+</ScrollPane>
