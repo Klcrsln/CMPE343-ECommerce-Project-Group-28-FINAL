@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" hbarPolicy="NEVER" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.WalletController">
+    <HBox spacing="40" styleClass="page">
+        <VBox spacing="12" prefWidth="460" HBox.hgrow="ALWAYS">
+            <Label styleClass="muted" text="%wallet.balance"/>
+            <Label fx:id="balanceLabel" styleClass="display"/>
+            <Label fx:id="bonusLabel" styleClass="saving" wrapText="true"/>
+            <HBox spacing="10">
+                <ComboBox fx:id="cardBox" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <TextField fx:id="amountField" minWidth="90" prefWidth="100" promptText="%wallet.amount" text="1000"/>
+                <Button minWidth="-Infinity" onAction="#topUp" styleClass="primary" text="%wallet.topup"/>
+            </HBox>
+            <Label styleClass="h2" text="%wallet.history"/>
+            <TableView fx:id="history" prefHeight="300"/>
+        </VBox>
+        <VBox minWidth="330" prefWidth="360" spacing="10">
+            <Label styleClass="h2" text="%wallet.cards"/>
+            <VBox fx:id="cards"/>
+            <VBox spacing="10" styleClass="panel">
+                <Label styleClass="field-label" text="%wallet.newcard"/>
+                <TextField fx:id="aliasField" promptText="%wallet.alias"/>
+                <TextField fx:id="holderField" promptText="%wallet.holder"/>
+                <TextField fx:id="numberField" promptText="%wallet.number"/>
+                <HBox spacing="10">
+                    <TextField fx:id="expiryField" promptText="%wallet.expiry"/>
+                    <PasswordField fx:id="cvvField" promptText="CVV"/>
+                </HBox>
+                <Label styleClass="muted" text="%wallet.cvvnote" wrapText="true"/>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Button onAction="#addCard" styleClass="secondary" text="%wallet.save"/>
+                    <Hyperlink onAction="#fillSample" text="%wallet.sample"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </HBox>
+</ScrollPane>
