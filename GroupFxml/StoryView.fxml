@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+
+<!-- Story over the whole window: photo in the middle, arrows on both sides -->
+<StackPane fx:id="root" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.StoryController">
+    <Region onMouseClicked="#close" styleClass="story-shade"/>
+    <HBox alignment="CENTER" pickOnBounds="false" spacing="18">
+        <Button fx:id="backButton" onAction="#previous" styleClass="story-arrow" text="‹"/>
+        <StackPane fx:id="card" styleClass="story-card">
+            <ImageView fx:id="photo" preserveRatio="true"/>
+            <Region fx:id="touch" onMouseClicked="#turn" onMousePressed="#pause" onMouseReleased="#resume" styleClass="story-touch"/>
+            <VBox fx:id="top" maxHeight="-Infinity" pickOnBounds="false" spacing="10" styleClass="story-top" StackPane.alignment="TOP_CENTER">
+                <HBox fx:id="bars" spacing="4"/>
+                <HBox alignment="CENTER_LEFT" pickOnBounds="false" spacing="10">
+                    <StackPane fx:id="avatar"/>
+                    <Hyperlink fx:id="nameLink" minWidth="0" onAction="#openSeller" styleClass="story-name"/>
+                    <Label fx:id="timeLabel" minWidth="-Infinity" styleClass="story-time"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button minWidth="-Infinity" onAction="#close" styleClass="story-close" text="✕"/>
+                </HBox>
+            </VBox>
+            <VBox fx:id="bottom" maxHeight="-Infinity" pickOnBounds="false" spacing="10" styleClass="story-bottom" StackPane.alignment="BOTTOM_CENTER">
+                <Label fx:id="captionLabel" mouseTransparent="true" styleClass="story-caption" wrapText="true"/>
+                <Button fx:id="productButton" maxWidth="Infinity" onAction="#openProduct" styleClass="primary"/>
+                <HBox fx:id="replyRow" spacing="8">
+                    <TextField fx:id="replyField" onAction="#reply" styleClass="story-reply" HBox.hgrow="ALWAYS"/>
+                    <Button minWidth="-Infinity" onAction="#reply" styleClass="secondary" text="%btn.send"/>
+                </HBox>
+                <HBox fx:id="ownerRow" alignment="CENTER_LEFT" spacing="8">
+                    <Label fx:id="viewsLabel" styleClass="story-time"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="highlightButton" minWidth="-Infinity" onAction="#highlight" styleClass="secondary"/>
+                    <Button minWidth="-Infinity" onAction="#delete" styleClass="secondary" text="%btn.delete"/>
+                </HBox>
+            </VBox>
+        </StackPane>
+        <Button fx:id="nextButton" onAction="#next" styleClass="story-arrow" text="›"/>
+    </HBox>
+</StackPane>
