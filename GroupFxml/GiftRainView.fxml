@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.canvas.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox alignment="CENTER" spacing="32" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.GiftRainController">
+    <StackPane fx:id="area" minHeight="0" minWidth="0" prefHeight="300" HBox.hgrow="ALWAYS">
+        <Canvas fx:id="board"/>
+    </StackPane>
+    <VBox fx:id="side" alignment="TOP_LEFT" minWidth="250" prefWidth="270" spacing="12">
+        <Label fx:id="statusLabel" styleClass="h2" wrapText="true"/>
+        <Label fx:id="pointsLabel" styleClass="strong" wrapText="true"/>
+        <Button fx:id="playButton" minWidth="-Infinity" onAction="#play" styleClass="primary" text="%giftrain.play"/>
+        <Label fx:id="turnsLabel" styleClass="strong"/>
+        <Label styleClass="muted" text="%giftrain.rules" wrapText="true"/>
+    </VBox>
+</HBox>
