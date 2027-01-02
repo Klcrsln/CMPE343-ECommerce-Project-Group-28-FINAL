@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox spacing="32" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="controller.RewardsController">
+    <VBox prefWidth="430" spacing="10" HBox.hgrow="ALWAYS">
+        <Label styleClass="h2" text="%rewards.leaderboard"/>
+        <TableView fx:id="leaderboard" VBox.vgrow="ALWAYS"/>
+    </VBox>
+    <VBox prefWidth="430" spacing="10" HBox.hgrow="ALWAYS">
+        <Label styleClass="h2" text="%rewards.shop"/>
+        <ScrollPane fitToWidth="true" prefHeight="190" VBox.vgrow="ALWAYS">
+            <VBox fx:id="shop"/>
+        </ScrollPane>
+        <Label styleClass="h2" text="%rewards.mine"/>
+        <ListView fx:id="mine" prefHeight="110"/>
+    </VBox>
+</HBox>
