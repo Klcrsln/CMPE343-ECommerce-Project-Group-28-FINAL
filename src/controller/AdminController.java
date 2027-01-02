@@ -241,4 +241,248 @@ public class AdminController implements Page {
                 .filter(u -> FuzzySearch.fold(u.getUsername() + " " + u.getFullName() + " " + u.getEmail()).contains(q))
                 .collect(java.util.stream.Collectors.toList()));
     }
+
+    private void filterProducts() {
+        String q = FuzzySearch.fold(productSearch.getText());
+        products.getItems().setAll(q.isEmpty() ? allProducts : allProducts.stream()
+                .filter(p -> FuzzySearch.fold(p.getName() + " " + p.getSellerName() + " " + p.getMainCategory()).contains(q))
+                .collect(java.util.stream.Collectors.toList()));
+    }
+
+    // ---------- Seller applications and carriers ----------
+
+    @FXML
+    public void approve() {
+        review(true);
+    }
+
+    @FXML
+    public void reject() {
+        review(false);
+    }
+
+    private void review(boolean approve) {
+        SellerApplication selected = applications.getSelectionModel().getSelectedItem();
+        Ui.attempt(() -> {
+            requireChange(applicationService.review(selected.getUserId(), approve));
+            UndoManager.record(admin, approve ? "ADMIN_SELLER_APPROVE" : "ADMIN_SELLER_REJECT",
+                    I18n.t(approve ? "done.approve" : "done.reject", selected.getUsername()),
+                    () -> applicationService.undoReview(selected.getUserId(), approve));
+        });
+    }
+
+    @FXML
+    public void createCarrier() {
+        Ui.attempt(() -> {
+            String username = carrierUsername.getText().trim();
+            int id = authService.createCarrier(username, carrierPassword.getText(),
+                    carrierName.getText(), carrierSurname.getText(), carrierEmail.getText());
+            for (TextField f : List.of(carrierUsername, carrierPassword, carrierName, carrierSurname, carrierEmail)) f.clear();
+            UndoManager.record(admin, "ADMIN_CREATE_CARRIER", I18n.t("done.carrier", username),
+                    () -> UndoManager.require(userDAO.deleteUserById(id)));
+        });
+    }
+
+    /** Stops an action and shows the current lists if another administrator was faster. */
+    private void requireChange(boolean changed) throws Exception {
+        if (changed) return;
+        refresh();
+        throw new IllegalStateException(I18n.t("err.changed"));
+    }
+
+    // ---------- Reports ----------
+
+    /** Bans the reported user and closes the report. If the user is banned already, only the report is closed. */
+    @FXML
+    public void banReported() {
+        UserReport report = reports.getSelectionModel().getSelectedItem();
+        boolean ban = !report.isReportedBanned();
+        Ui.attempt(() -> {
+            if (ban) requireChange(userDAO.setBanned(report.getReportedUserId(), true));
+            boolean closed = socialDAO.updateReportStatus(report.getReportId(), "RESOLVED");
+            if (!ban) requireChange(closed);
+            String text = ban ? I18n.t("done.ban", report.getReportedUsername()) : I18n.t("done.resolve", report.getReportId());
+            UndoManager.record(admin, "ADMIN_BAN_TOGGLE", text, () -> {
+                if (ban) UndoManager.require(userDAO.setBanned(report.getReportedUserId(), false));
+                socialDAO.updateReportStatus(report.getReportId(), report.getStatus());
+            });
+        });
+    }
+
+    @FXML
+    public void toggleUserBan() {
+        User target = users.getSelectionModel().getSelectedItem();
+        if (target == null || target.getRole() == Role.ADMIN) return;
+        boolean ban = !target.isBanned();
+        Ui.attempt(() -> {
+            requireChange(userDAO.setBanned(target.getUserId(), ban));
+            refresh();
+            UndoManager.record(admin, "ADMIN_BAN_TOGGLE",
+                    I18n.t(ban ? "done.ban" : "done.unban", target.getUsername()),
+                    () -> UndoManager.require(userDAO.setBanned(target.getUserId(), !ban)));
+        });
+    }
+
+    /** Gives a user who forgot the password a temporary one and shows it once. */
+    @FXML
+    public void resetPassword() {
+        User selected = users.getSelectionModel().getSelectedItem();
+        if (selected == null) return;
+        Ui.attempt(() -> {
+            // The list may be older than the user's last password change.
+            User target = userDAO.findById(selected.getUserId());
+            String previous = target.getPasswordHash();
+            String temporary = authService.resetPassword(target);
+            UndoManager.record(admin, "ADMIN_PASSWORD_RESET", I18n.t("done.reset", target.getUsername()),
+                    () -> UndoManager.require(userDAO.replacePasswordHash(target.getUserId(), target.getPasswordHash(), previous)));
+
+            TextField field = new TextField(temporary);
+            field.setEditable(false);
+            Dialog<Void> dialog = new Dialog<>();
+            dialog.initOwner(users.getScene().getWindow());
+            dialog.setTitle(I18n.t("admin.reset"));
+            dialog.setHeaderText(I18n.t("admin.reset.hint", target.getUsername()));
+            dialog.getDialogPane().getButtonTypes().add(ButtonType.OK);
+            dialog.getDialogPane().setContent(field);
+            Ui.styleDialog(dialog, users);
+            dialog.showAndWait();
+        });
+    }
+
+    @FXML
+    public void dismissReport() {
+        UserReport report = reports.getSelectionModel().getSelectedItem();
+        Ui.attempt(() -> {
+            requireChange(socialDAO.updateReportStatus(report.getReportId(), "DISMISSED"));
+            UndoManager.record(admin, "ADMIN_REPORT_DISMISS", I18n.t("done.dismiss", report.getReportId()),
+                    () -> UndoManager.require(socialDAO.updateReportStatus(report.getReportId(), report.getStatus())));
+        });
+    }
+
+    // ---------- Campaigns ----------
+
+    private void showPercent() {
+        percentLabel.setText(I18n.t("admin.percent", (int) percentSlider.getValue()));
+    }
+
+    @FXML
+    public void toggleCampaign() {
+        Campaign campaign = campaigns.getSelectionModel().getSelectedItem();
+        boolean active = !campaign.isActive();
+        Ui.attempt(() -> {
+            requireChange(campaignDAO.setActive(campaign.getCampaignId(), active));
+            UndoManager.record(admin, "ADMIN_CAMPAIGN_TOGGLE",
+                    I18n.t(active ? "done.campaign.on" : "done.campaign.off", campaign.getTitle()),
+                    () -> UndoManager.require(campaignDAO.setActive(campaign.getCampaignId(), !active)));
+        });
+    }
+
+    @FXML
+    public void deleteCampaign() {
+        Campaign c = campaigns.getSelectionModel().getSelectedItem();
+        if (c == null) return;
+        Ui.attempt(() -> {
+            requireChange(campaignDAO.delete(c.getCampaignId()));
+            refresh();
+            UndoManager.record(admin, "ADMIN_CAMPAIGN_DELETE", I18n.t("done.campaign.delete", c.getTitle()),
+                    () -> campaignDAO.create(c.getTitleTr(), c.getTitleEn(), c.getTargetCategory(),
+                            c.getDiscountPercent(), c.getStartAt(), c.getEndAt(), c.isActive(), admin.getUserId()));
+        });
+    }
+
+    // ---------- Admin Orders & Coupons ----------
+
+    @FXML
+    public void assignCarrier() {
+        Order order = ordersTable.getSelectionModel().getSelectedItem();
+        User targetCarrier = carrierAssignBox.getValue();
+        if (order == null || targetCarrier == null) return;
+        Integer previousCarrier = order.getCarrierId();
+        Ui.attempt(() -> {
+            boolean assigned = orderDAO.adminAssignCarrier(order.getOrderId(), previousCarrier, targetCarrier.getUserId(), order.getStatus());
+            refresh();
+            if (!assigned) throw new IllegalStateException(I18n.t("delivery.changed"));
+            UndoManager.record(admin, "ADMIN_ASSIGN_CARRIER",
+                    I18n.t("done.admin.assign", order.getOrderId(), targetCarrier.getFullName()),
+                    () -> UndoManager.require(orderDAO.adminAssignCarrier(order.getOrderId(), targetCarrier.getUserId(), previousCarrier, order.getStatus())));
+        });
+    }
+
+    @FXML
+    public void cancelAdminOrder() {
+        Order order = ordersTable.getSelectionModel().getSelectedItem();
+        if (order == null) return;
+        Ui.attempt(() -> {
+            Integer giftCoupon = checkoutService.adminCancelOrder(order, I18n.t("admin.cancelled.note"));
+            refresh();
+            UndoManager.record(admin, "ADMIN_CANCEL_ORDER", I18n.t("done.cancel", order.getOrderId()),
+                    () -> checkoutService.undoAdminCancel(order, giftCoupon));
+        });
+    }
+
+    @FXML
+    public void toggleCoupon() {
+        Coupon coupon = couponsTable.getSelectionModel().getSelectedItem();
+        if (coupon == null) return;
+        boolean next = !coupon.isActive();
+        Ui.attempt(() -> {
+            requireChange(couponDAO.setActive(coupon.getCouponId(), next));
+            refresh();
+            UndoManager.record(admin, "ADMIN_COUPON_TOGGLE",
+                    I18n.t(next ? "done.coupon.on" : "done.coupon.off", coupon.getCode()),
+                    () -> UndoManager.require(couponDAO.setActive(coupon.getCouponId(), !next)));
+        });
+    }
+
+    @FXML
+    public void createCoupon() {
+        Ui.attempt(() -> {
+            String code = couponCodeField.getText().trim().toUpperCase();
+            if (code.length() < 3 || code.length() > 40) throw new IllegalArgumentException(I18n.t("admin.coupon.error"));
+            String type = couponTypeBox.getValue();
+            BigDecimal val = Ui.decimal(couponValueField);
+            BigDecimal min = Ui.decimal(couponMinField);
+            int pts = Ui.integer(couponPointsField);
+            // A fixed discount must stay below the smallest order, and a coupon is never free.
+            boolean tooHigh = "PERCENT".equals(type) ? val.compareTo(new BigDecimal("90")) > 0 : val.compareTo(min) > 0;
+            if (val.signum() <= 0 || tooHigh || min.signum() < 0 || pts < 1) {
+                throw new IllegalArgumentException(I18n.t("admin.coupon.error"));
+            }
+            int id = couponDAO.createCoupon(code, type, val, min, pts);
+            couponCodeField.clear();
+            couponValueField.clear();
+            refresh();
+            UndoManager.record(admin, "ADMIN_COUPON_CREATE", I18n.t("done.coupon.add", code),
+                    () -> UndoManager.require(couponDAO.deleteCoupon(id)));
+        });
+    }
+
+    @FXML
+    public void createCampaign() {
+        Ui.attempt(() -> {
+            String title = campaignTitle.getText().trim();
+            String titleEn = campaignTitleEn.getText().trim();
+            if (title.isEmpty() || titleEn.isEmpty()) throw new IllegalArgumentException(I18n.t("admin.error.title"));
+            if (title.length() > 120 || titleEn.length() > 120) throw new IllegalArgumentException(I18n.t("admin.error.title.long"));
+            LocalDateTime start = dateTime(startDate, startTime);
+            LocalDateTime end = dateTime(endDate, endTime);
+            if (!end.isAfter(start)) throw new IllegalArgumentException(I18n.t("admin.error.order"));
+            if (!end.isAfter(LocalDateTime.now())) throw new IllegalArgumentException(I18n.t("admin.error.past"));
+
+            int id = campaignDAO.create(title, titleEn, campaignCategory.getValue(),
+                    BigDecimal.valueOf((int) percentSlider.getValue()), start, end, true, admin.getUserId());
+            campaignTitle.clear();
+            campaignTitleEn.clear();
+            UndoManager.record(admin, "ADMIN_CAMPAIGN_CREATE", I18n.t("done.campaign.add", I18n.isTurkish() ? title : titleEn),
+                    () -> UndoManager.require(campaignDAO.delete(id)));
+        });
+    }
+
+    private static LocalDateTime dateTime(DatePicker date, TextField time) {
+        try {
+            return LocalDateTime.of(date.getValue(), LocalTime.parse(time.getText().trim()));
+        } catch (DateTimeParseException | NullPointerException e) {
+            throw new IllegalArgumentException(I18n.t("admin.error.time"));
+        }
+    }
 }
