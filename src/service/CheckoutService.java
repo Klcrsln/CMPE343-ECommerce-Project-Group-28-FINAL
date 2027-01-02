@@ -275,4 +275,297 @@ public class CheckoutService {
             }
         }
     }
+
+    /**
+     * Completes an order with a card typed at checkout. The card is stored only if the buyer wants it,
+     * and its CVV is never stored.
+     *
+     * @param shownTotal total the customer has confirmed
+     * @param saveCard true to keep the card for later orders
+     */
+    public CheckoutResult processCheckoutWithNewCard(User buyer, BigDecimal shownTotal, Integer userCouponId, String deliveryAddress, String holder,
+                                                     String number, String expiry, String cvv, boolean saveCard) throws Exception {
+        if (holder.isBlank()) throw new IllegalArgumentException(I18n.t("wallet.error.holder"));
+        LuhnValidator.requireValidCard(number, expiry, cvv);
+        String digits = LuhnValidator.normalize(number);
+
+        // A card that was saved before keeps its own limit, even if it was deleted meanwhile.
+        Integer known = walletCardDAO.findCardId(buyer.getUserId(), digits);
+        if (known != null) {
+            // The bank may have renewed the card since it was saved.
+            walletCardDAO.updateExpiry(buyer.getUserId(), known, expiry);
+            CheckoutResult result = pay(buyer, shownTotal, userCouponId, "CREDIT_CARD", known, true, deliveryAddress);
+            if (saveCard) walletCardDAO.restoreCard(buyer.getUserId(), known);
+            return result;
+        }
+        if (!saveCard) return processCheckout(buyer, shownTotal, userCouponId, "CREDIT_CARD", null, deliveryAddress);
+
+        int cardId = walletCardDAO.saveNewCard(buyer.getUserId(), I18n.t("wallet.mycard"), holder.trim(), digits, expiry);
+        try {
+            return processCheckout(buyer, shownTotal, userCouponId, "CREDIT_CARD", cardId, deliveryAddress);
+        } catch (Exception e) {
+            walletCardDAO.deleteCard(buyer.getUserId(), cardId);
+            throw e;
+        }
+    }
+
+    /**
+     * Undoes a checkout in one transaction: gives back the payment, stock, used coupon and cart items, and
+     * removes the order with its invoice and gift coupon. Not possible once a carrier has taken the order
+     * or the gift coupon has been spent.
+     *
+     * @param result result returned by {@link #processCheckout}
+     */
+    public void undoCheckout(CheckoutResult result) throws SQLException {
+        Order order = result.order;
+        int userId = order.getUserId();
+        Transaction.run(conn -> {
+            new UserDAO().lockActive(conn, userId);
+            // Deleting first also locks the row, so a carrier cannot accept the order meanwhile.
+            require(orderDAO.deleteWaitingOrder(conn, order.getOrderId(), userId), "order.taken");
+            require(result.awardedCoupon == null || couponDAO.removeGiftCoupon(conn, userId, order.getOrderId()), "order.giftused");
+            giveBack(conn, order);
+            for (OrderItem item : order.getItems()) {
+                cartDAO.addOrUpdateItem(conn, userId, item.getProductId(), item.getQuantity(), item.getSelectedSize());
+            }
+        });
+    }
+
+    /**
+     * Cancels an order that no carrier has accepted: payment, stock and the used coupon are given back and the
+     * gift coupon is taken back. The order stays in the history as cancelled.
+     *
+     * @return coupon ID of the removed gift coupon, needed by {@link #undoCancel}; null if there was none
+     */
+    public Integer cancelOrder(Order order) throws SQLException {
+        Integer[] gift = new Integer[1];
+        Transaction.run(conn -> {
+            new UserDAO().lockActive(conn, order.getUserId());
+            require(orderDAO.cancelOrder(conn, order.getOrderId(), order.getUserId()), "order.taken");
+            gift[0] = couponDAO.findGiftCoupon(conn, order.getUserId(), order.getOrderId());
+            require(gift[0] == null || couponDAO.removeGiftCoupon(conn, order.getUserId(), order.getOrderId()), "order.giftused");
+            giveBack(conn, order);
+        });
+        return gift[0];
+    }
+
+    /** Undoes a cancellation: the order is active again and is paid once more. */
+    public void undoCancel(Order order, Integer giftCouponId) throws SQLException {
+        Transaction.run(conn -> {
+            new UserDAO().lockActive(conn, order.getUserId());
+            require(orderDAO.restoreOrder(conn, order.getOrderId(), order.getUserId()), "order.taken");
+            reapplyCharges(conn, order, giftCouponId);
+        });
+    }
+
+    /**
+     * Rejects a waiting order on behalf of a seller and refunds payment, stock and coupon to the buyer.
+     * An order that also contains other sellers' products cannot be rejected by one of them.
+     *
+     * @param sellerId signed-in seller
+     * @param order    order that no carrier has accepted yet
+     * @param reason   note for the customer
+     * @return coupon ID of any removed gift coupon (for undo), or null
+     */
+    public Integer rejectOrderBySeller(int sellerId, Order order, String reason) throws SQLException {
+        new UserDAO().requireSeller(sellerId);
+        Integer[] gift = new Integer[1];
+        Transaction.run(conn -> {
+            orderDAO.lockUser(conn, order.getUserId());
+            require(orderDAO.ownsWholeOrder(conn, order.getOrderId(), sellerId), "order.shared");
+            require(orderDAO.rejectOrder(conn, order.getOrderId(), reason), "order.taken");
+            gift[0] = couponDAO.findGiftCoupon(conn, order.getUserId(), order.getOrderId());
+            // A gift that is already spent stays spent, so undo must not hand out a second one.
+            if (gift[0] != null && !couponDAO.removeGiftCoupon(conn, order.getUserId(), order.getOrderId())) gift[0] = null;
+            giveBack(conn, order);
+        });
+        return gift[0];
+    }
+
+    /** Undoes a seller rejection: restores the order status and re-applies stock/payment. */
+    public void undoRejectBySeller(int sellerId, Order order, Integer giftCouponId) throws SQLException {
+        new UserDAO().requireSeller(sellerId);
+        Transaction.run(conn -> {
+            orderDAO.lockUser(conn, order.getUserId());
+            require(orderDAO.restoreRejectedOrder(conn, order.getOrderId()), "order.taken");
+            reapplyCharges(conn, order, giftCouponId);
+        });
+    }
+
+    /** Returns an undelivered order back to the seller and refunds payment, stock, and coupon to the buyer. */
+    public Integer returnUndelivered(int carrierId, Order order) throws SQLException {
+        Integer[] gift = new Integer[1];
+        Transaction.run(conn -> {
+            orderDAO.lockUser(conn, order.getUserId());
+            require(orderDAO.returnUndeliveredOrder(conn, carrierId, order.getOrderId()), "order.taken");
+            gift[0] = couponDAO.findGiftCoupon(conn, order.getUserId(), order.getOrderId());
+            if (gift[0] != null && !couponDAO.removeGiftCoupon(conn, order.getUserId(), order.getOrderId())) gift[0] = null;
+            giveBack(conn, order);
+        });
+        return gift[0];
+    }
+
+    /** Undoes a carrier return of an undelivered order. */
+    public void undoReturnUndelivered(int carrierId, Order order, Integer giftCouponId) throws SQLException {
+        Transaction.run(conn -> {
+            orderDAO.lockUser(conn, order.getUserId());
+            require(orderDAO.restoreUndeliveredReturn(conn, carrierId, order.getOrderId()), "order.taken");
+            reapplyCharges(conn, order, giftCouponId);
+        });
+    }
+
+    private void reapplyCharges(Connection conn, Order order, Integer giftCouponId) throws SQLException {
+        int userId = order.getUserId();
+        for (OrderItem item : order.getItems()) {
+            if (!orderDAO.decrementStock(conn, item.getProductId(), item.getSelectedSize(), item.getQuantity())) {
+                throw new IllegalStateException(I18n.t("err.stock", item.getDisplayName()));
+            }
+        }
+        if ("WALLET".equals(order.getPaymentMethod())) {
+            walletCardDAO.chargeWalletInTx(conn, userId, order.getTotalAmount(), I18n.t("tx.order"));
+        } else if (order.getCardId() != null) {
+            walletCardDAO.chargeSavedCardInTx(conn, userId, order.getCardId(), order.getTotalAmount(), true);
+        }
+        if (order.getUserCouponId() != null) {
+            require(couponDAO.markCouponAsUsedAtomically(conn, order.getUserCouponId(), userId), "err.coupon");
+        }
+        if (giftCouponId != null) couponDAO.addGiftCoupon(conn, userId, giftCouponId, order.getOrderId());
+    }
+
+    /** Processes a buyer's post-delivery return request: refunds payment, restores stock, and reverses seller payout. */
+    public Integer returnDeliveredOrder(Order order, String reason) throws SQLException {
+        Integer[] gift = new Integer[1];
+        Transaction.run(conn -> {
+            new UserDAO().lockActive(conn, order.getUserId());
+            require(orderDAO.returnDeliveredOrder(conn, order.getOrderId(), order.getUserId(), reason), "order.taken");
+            gift[0] = couponDAO.findGiftCoupon(conn, order.getUserId(), order.getOrderId());
+            // The customer decides about this return, so a gift that is already spent cannot be kept for free.
+            require(gift[0] == null || couponDAO.removeGiftCoupon(conn, order.getUserId(), order.getOrderId()), "order.giftused.return");
+            giveBack(conn, order);
+        });
+        return gift[0];
+    }
+
+    /** Undoes a post-delivery return request. */
+    public void undoReturnDelivered(Order order, Integer giftCouponId) throws SQLException {
+        Transaction.run(conn -> {
+            new UserDAO().lockActive(conn, order.getUserId());
+            require(orderDAO.restoreDeliveredReturn(conn, order.getOrderId(), order.getUserId()), "order.taken");
+            reapplyCharges(conn, order, giftCouponId);
+        });
+    }
+
+    /** Admin cancels and refunds any unfinished active order. */
+    public Integer adminCancelOrder(Order order, String note) throws SQLException {
+        Integer[] gift = new Integer[1];
+        Transaction.run(conn -> {
+            orderDAO.lockUser(conn, order.getUserId());
+            require(orderDAO.adminCancelOrder(conn, order.getOrderId(), note), "order.taken");
+            gift[0] = couponDAO.findGiftCoupon(conn, order.getUserId(), order.getOrderId());
+            if (gift[0] != null && !couponDAO.removeGiftCoupon(conn, order.getUserId(), order.getOrderId())) gift[0] = null;
+            giveBack(conn, order);
+        });
+        return gift[0];
+    }
+
+    /** Undoes an admin order cancellation. */
+    public void undoAdminCancel(Order order, Integer giftCouponId) throws SQLException {
+        Transaction.run(conn -> {
+            orderDAO.lockUser(conn, order.getUserId());
+            require(orderDAO.restoreAdminCancel(conn, order.getOrderId(), order.getDeliveryNote()), "order.taken");
+            reapplyCharges(conn, order, giftCouponId);
+        });
+    }
+
+    /** Sends an order that no carrier has accepted to another address and corrects its invoice. */
+    public void changeAddress(Order order, String oldAddress, String newAddress) throws SQLException {
+        changeAddress(order, oldAddress, newAddress, null, "order.address.changed");
+    }
+
+    /**
+     * Undoes an address change; {@code order} still has the address and the delivery note from before.
+     * If the address was changed once more, that change has to be undone first.
+     */
+    public void undoChangeAddress(Order order, String newAddress) throws SQLException {
+        changeAddress(order, cleanAddress(newAddress), order.getDeliveryAddress(), order.getDeliveryNote(), "undo.newer");
+    }
+
+    /** @param changedKey message if the order no longer has the old address, which the invoice needs too */
+    private void changeAddress(Order order, String oldAddress, String newAddress, String note, String changedKey) throws SQLException {
+        String address = cleanAddress(newAddress);
+        Transaction.run(conn -> {
+            new UserDAO().lockActive(conn, order.getUserId());
+            require(oldAddress.equals(orderDAO.lockAddress(conn, order.getOrderId())), changedKey);
+            require(orderDAO.updateAddress(conn, order.getOrderId(), order.getUserId(), address, note), "order.taken");
+            orderDAO.updateInvoiceAddress(conn, order.getOrderId(), oldAddress, address);
+        });
+    }
+
+    /** Returns the payment, the used coupon and the stock of an order. */
+    private void giveBack(Connection conn, Order order) throws SQLException {
+        int userId = order.getUserId();
+        if (order.getUserCouponId() != null) couponDAO.markCouponAsUnused(conn, order.getUserCouponId(), userId);
+        if ("WALLET".equals(order.getPaymentMethod())) {
+            walletCardDAO.refundWalletInTx(conn, userId, order.getTotalAmount(), I18n.t("tx.refund", order.getOrderId()));
+        } else if (order.getCardId() != null) {
+            // Cards that were not saved have no limit in our database, so there is nothing to raise.
+            walletCardDAO.refundSavedCardInTx(conn, userId, order.getCardId(), order.getTotalAmount());
+        }
+        for (OrderItem item : order.getItems()) {
+            orderDAO.incrementStock(conn, item.getProductId(), item.getSelectedSize(), item.getQuantity());
+        }
+    }
+
+    /** Checks an address and puts it on one line, as the invoice and the lists show it. */
+    private static String cleanAddress(String address) {
+        if (address == null || address.isBlank()) throw new IllegalArgumentException(I18n.t("err.address.empty"));
+        String clean = address.trim().replaceAll("\\s+", " ");
+        if (clean.length() > 500) throw new IllegalArgumentException(I18n.t("err.address.long"));
+        return clean;
+    }
+
+    private static void require(boolean done, String messageKey) {
+        if (!done) throw new IllegalStateException(I18n.t(messageKey));
+    }
+
+    private LockedProduct lockProduct(Connection conn, int productId, int qty) throws SQLException {
+        String sql = "SELECT p.name, p.name_en, CONCAT(u.name, ' ', u.surname) AS seller_name, p.main_category, p.price, p.stock_threshold, p.vat_rate, p.stock, "
+                + "(p.is_active AND NOT u.is_banned AND u.role = 'SELLER') AS on_sale "
+                + "FROM products p JOIN users u ON u.user_id = p.seller_id WHERE p.product_id = ? FOR UPDATE OF p";
+        try (PreparedStatement s = conn.prepareStatement(sql)) {
+            s.setInt(1, productId);
+            try (ResultSet rs = s.executeQuery()) {
+                if (!rs.next() || !rs.getBoolean("on_sale")) {
+                    throw new IllegalStateException(I18n.t("err.product.gone"));
+                }
+                int stock = rs.getInt("stock");
+                if (stock < qty) {
+                    throw new IllegalStateException(I18n.t("err.stock", I18n.pick(rs.getString("name"), rs.getString("name_en"))));
+                }
+                LockedProduct lp = new LockedProduct();
+                lp.productId = productId;
+                lp.name = rs.getString("name");
+                lp.nameEn = rs.getString("name_en");
+                lp.sellerName = rs.getString("seller_name");
+                lp.mainCategory = rs.getString("main_category");
+                lp.basePrice = rs.getBigDecimal("price");
+                lp.stockThreshold = rs.getInt("stock_threshold");
+                lp.vatRate = rs.getBigDecimal("vat_rate");
+                lp.stock = stock;
+                return lp;
+            }
+        }
+    }
+
+    private static class LockedProduct {
+        int productId;
+        String name;
+        String nameEn;
+        String sellerName;
+        String mainCategory;
+        BigDecimal basePrice;
+        int stockThreshold;
+        BigDecimal vatRate;
+        int stock;
+    }
 }
